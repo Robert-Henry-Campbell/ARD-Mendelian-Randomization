@@ -1,13 +1,13 @@
-#R/run_phenome.MR
-#' Run phenome-wide MR across phenotypes (orchestrator)
+#' Regenerate Manhattan and volcano plots from a previous phenome-wide MR run
 #'
-#' Builds the outcome plan, maps exposure SNPs, fetches outcome SNP rows,
-#' runs MR + sensitivity/QC, and returns results + plots. Phenotypes flagged by
-#' `ARD_selected` denote age-related diseases.
+#' Variant of [run_phenome_mr_plotting_only()] that rebuilds only the
+#' Manhattan and volcano plots from the output of [run_phenome_mr()].
+#' Phenotypes flagged by `ARD_selected` denote age-related diseases.
 #'
+#' @param run_output List returned by [run_phenome_mr()]; its `MR_df` and
+#'   `results_df` elements are used.
 #' @param exposure Character (mandatory) label for the exposure; used for
 #'   naming output directories and plot titles.
-#'   rsid, beta, se, effect_allele, other_allele, eaf, etc.).
 #' @param exposure_units Character (mandatory) description of the exposure
 #'   units for β-scale plots.
 #' @param ancestry Character (mandatory), e.g. "EUR".
@@ -16,7 +16,6 @@
 #' @param sensitivity_pass_min Integer threshold to pass QC (default 6).
 #' @param Multiple_testing_correction "BH" or "bonferroni" (default "BH").
 #' @param scatterplot,snpforestplot,leaveoneoutplot Logical; produce per-outcome diagnostics.
-#' @param Neale_GWAS_dir Optional path to Neale sumstats; created if missing.
 #' @param cache_dir Cache directory for temporary files (default:
 #'   [ardmr_cache_dir()]).
 #' @param logfile Optional path to log file. Defaults to a timestamped file in
@@ -266,7 +265,7 @@ run_phenome_mr_plotting_only_man_and_volc_only <- function(
   }
 
 
-  logger::log_info("5) Build summary plots…")
+  logger::log_info("5) Build summary plots\u{2026}")
 
   # ---- 5A. MANHATTAN: BH vs Bonf × (all vs ARD-only) ----
   results_ard_only <- if ("ARD_selected" %in% names(results_df)) {

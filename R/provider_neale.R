@@ -153,8 +153,6 @@ neale_gwas_checker <- function(MR_df, neale_dir, verbose = TRUE,
   invisible(list(n_total = total, n_present = n_present, n_downloaded = n_downloaded,
                  n_failed = n_failed, aborted = FALSE))
 }
-#' @export
-neale_tbi_maker <- function(...) { ... } #unimplemented feature
 
 #' Fetch outcome SNP rows from Neale sumstats for each outcome (no tabix; exact variant matches)
 #'

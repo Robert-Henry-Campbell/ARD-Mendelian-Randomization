@@ -1,11 +1,12 @@
-# data-raw/make_manifests.R
+# data-raw/load_data.R
+# Rebuilds the datasets in data/. Run from the package root.
 
 library(readr)
 library(usethis)
 
-# 1) Raw files live OUTSIDE the package tarball.
-#    Put them under data-raw/ and keep data-raw/ in .Rbuildignore (default).
-data_dir <- "G:/My Drive/Documents/0Oxford_main/ARD paper/ardmr/data-raw"
+# Raw files live under data-raw/, which .Rbuildignore keeps out of the
+# package tarball.
+data_dir <- "data-raw"
 
 # Helper: assert file exists
 req <- function(path) {

@@ -7,9 +7,8 @@
 #     using a curated set of genome-wide-significant lead SNPs.
 #   * You don't have an exposure GWAS-VCF (or don't want to run coloc).
 #
-# No package patch needed for this variant -- ard_compare() automatically
-# sets acknowledge_no_coloc=TRUE when no exposure_sumstats / exposure_id
-# is supplied per group.
+# ard_compare() sets acknowledge_no_coloc = TRUE automatically when no
+# exposure_sumstats / exposure_id is supplied per group.
 #
 # Catalog constraint (R/ard_compare.R:247-251):
 #   sex = "both" forces the panukb catalog; sex = "male"/"female" forces the
@@ -103,6 +102,6 @@ ard_compare(
 #   single-causal-variant evidence layer. Steiger directionality + Egger +
 #   weighted median/mode carry the QC weight.
 # - To enable coloc later: drop in a tabix-indexed GWAS-VCF per group via
-#   `exposure_sumstats = "..."`, switch the sensitivity panel to include
-#   "coloc", and apply the package patch (see the with-coloc template).
+#   `exposure_sumstats = "..."` and switch the sensitivity panel to include
+#   "coloc" (see the with-coloc template).
 # - Non-EUR ancestries are only allowed with sex = "both".

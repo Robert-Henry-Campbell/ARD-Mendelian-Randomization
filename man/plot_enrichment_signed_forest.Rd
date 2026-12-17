@@ -27,7 +27,11 @@ plot_enrichment_signed_forest(
 
 \item{y_lab}{Y axis label.}
 
-\item{ring_q}{FDR cutoff; red ring when q_signed < ring_q.}
+\item{Multiple_testing_correction}{\code{"bonferroni"} (default) draws two-sided
+Bonferroni cut-offs on the SES z-score axis; \code{"BH"} rings points whose
+BH q-value is below \code{alpha}.}
+
+\item{alpha}{Significance level (default 0.05).}
 }
 \description{
 Draws a one-axis forest using the signed SES from enrichment.

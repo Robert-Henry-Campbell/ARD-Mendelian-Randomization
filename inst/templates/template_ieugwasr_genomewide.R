@@ -15,8 +15,6 @@
 #     args below govern that upstream pass.
 #   - Coloc uses each group's `ieu_id` for the regional sumstats; you do
 #     NOT supply a GWAS-VCF here.
-#   - No package patch needed (this function bypasses the
-#     exposure_sumstats path).
 #
 # *** AFK / batch warning re: prompt_for_units ***
 #   If `prompt_for_units = TRUE` and any ieu_id has missing units in the CSV

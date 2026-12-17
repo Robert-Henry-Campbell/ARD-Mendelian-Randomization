@@ -8,9 +8,7 @@ cache_dir_test <- function() {
 }
 
 fixture_path <- function() {
-  p <- system.file("data", "neale", "sumstats", "TEST_neale_sumstats.tsv", package = "ardmr")
-  if (!nzchar(p)) p <- testthat::test_path("..", "..", "inst", "data", "neale", "sumstats", "TEST_neale_sumstats.tsv")
-  p
+  testthat::test_path("fixtures", "TEST_neale_sumstats.tsv")
 }
 
 # --- metadata ----------------------------------------------------------------

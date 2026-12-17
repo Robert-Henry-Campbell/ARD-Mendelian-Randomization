@@ -12,13 +12,6 @@
 #   sex = "both" forces the panukb catalog; sex = "male"/"female" forces the
 #   neale catalog. They cannot be mixed in one ard_compare() call. So a
 #   "both, female, male" comparison needs TWO ard_compare() calls.
-#
-# *** Required local patch to ard_compare.R (coloc-enabled runs only) ***
-#   In R/ard_compare.R, inside the run_phenome_mr() call (~line 326):
-#     - Add `exposure_sumstats = info$exposure_sumstats,`
-#     - Update `acknowledge_no_coloc` to:
-#         is.null(info$exposure_id) && is.null(info$ieu_id) && is.null(info$exposure_sumstats)
-#   Without this patch the per-group VCF is silently dropped and coloc skipped.
 # -----------------------------------------------------------------------------
 
 setwd("PATH/TO/ardmr")          # path to package source

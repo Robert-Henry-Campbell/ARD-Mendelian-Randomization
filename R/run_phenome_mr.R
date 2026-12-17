@@ -83,7 +83,6 @@
 #' @param coloc_skip_mhc Skip loci overlapping chr6:25-35Mb (default `TRUE`).
 #' @param Multiple_testing_correction "BH" or "bonferroni" (default "BH").
 #' @param scatterplot,snpforestplot,leaveoneoutplot Logical; produce per-outcome diagnostics.
-#' @param Neale_GWAS_dir Optional path to Neale sumstats; created if missing.
 #' @param cache_dir Cache directory for temporary files (default:
 #'   [ardmr_cache_dir()]).
 #' @param logfile Optional path to log file. Defaults to a timestamped file in
@@ -180,7 +179,7 @@ run_phenome_mr <- function(
   clump_opts_resolved <- resolved$clump_opts_resolved
   preprocessing_steps <- resolved$preprocessing_steps
   assert_exposure(exposure_snps)
-  # 0-IV is no longer fatal (Job 4): we still build the run dir + write
+  # 0-IV is not fatal: we still build the run dir + write
   # the manifest so the user can inspect what happened, then warn and
   # return an empty result list with status = "no_ivs". The actual
   # warn+return happens after the manifest is written, below.
@@ -437,7 +436,7 @@ run_phenome_mr <- function(
 
   metrics <- list()
 
-  logger::log_info("1) Outcome setup…")
+  logger::log_info("1) Outcome setup\u{2026}")
   MR_df <- Outcome_setup(sex = cfg$sex, ancestry = cfg$ancestry)
 
   if (!is.null(n_pheno_limit)) {
@@ -458,10 +457,10 @@ run_phenome_mr <- function(
   metrics$n_non <- metrics$outcomes - metrics$n_ard
   logger::log_info("Outcome setup: {metrics$outcomes} phenotypes loaded ({metrics$n_ard} ARD, {metrics$n_non} non-ARD)")
 
-  logger::log_info("1.1) Variant manifest downloading…")
+  logger::log_info("1.1) Variant manifest downloading\u{2026}")
   Variant_manifest_downloader(catalog = cfg$catalog, cache_dir = cfg$cache_dir, overwrite = FALSE)
 
-  logger::log_info("2) Map exposure SNPs to provider positions…")
+  logger::log_info("2) Map exposure SNPs to provider positions\u{2026}")
   n_before <- nrow(exposure_snps)
   exposure_snps2 <- exposure_snp_mapper(exposure_snps, sex = cfg$sex, cache_dir = cfg$cache_dir, verbose = cfg$verbose)
   metrics$exposure_in <- n_before
@@ -470,7 +469,7 @@ run_phenome_mr <- function(
 
   try(utils::write.csv(exposure_snps2, file.path(cfg$plot_dir, "exposure_snps.csv"), row.names = FALSE), silent = TRUE)
 
-  logger::log_info("2.5) Compute LD matrix for exposure SNPs…")
+  logger::log_info("2.5) Compute LD matrix for exposure SNPs\u{2026}")
   ld_csv_path <- file.path(cfg$plot_dir, "exposure_snps_ld_matrix.csv")
   ld_try <- tryCatch(
     compute_ld_matrix(
@@ -491,7 +490,7 @@ run_phenome_mr <- function(
   }
 
   if (cfg$sex == "both") {
-    logger::log_info("3) Pull Pan-UKB outcome SNP rows…")
+    logger::log_info("3) Pull Pan-UKB outcome SNP rows\u{2026}")
     MR_df <- panukb_snp_grabber(
       exposure_snps2,
       MR_df,
@@ -501,9 +500,9 @@ run_phenome_mr <- function(
       force_refresh = cfg$force_refresh
     )
   } else {
-    logger::log_info("3a) Ensure Neale GWAS files + tbi present…")
+    logger::log_info("3a) Ensure Neale GWAS files + tbi present\u{2026}")
     neale_gwas_checker(MR_df, neale_dir = cfg$neale_dir, verbose = cfg$verbose, confirm = cfg$confirm)
-    logger::log_info("3b) Pull Neale outcome SNP rows…")
+    logger::log_info("3b) Pull Neale outcome SNP rows\u{2026}")
     MR_df <- neale_snp_grabber(
       exposure_snps2,
       MR_df,
@@ -516,7 +515,7 @@ run_phenome_mr <- function(
   metrics$outcome_snps <- sum(lengths(MR_df$outcome_snps))
   logger::log_info("Outcome SNPs: {metrics$outcome_snps} rows fetched")
 
-  logger::log_info("4) Run MR + sensitivity/QC…")
+  logger::log_info("4) Run MR + sensitivity/QC\u{2026}")
   coloc_opts <- list()
   if ("coloc" %in% cfg$checks_enabled) {
     if (cfg$catalog == "panukb") {
@@ -636,7 +635,7 @@ run_phenome_mr <- function(
     return(output)
   }
 
-  logger::log_info("5) Build summary plots…")
+  logger::log_info("5) Build summary plots\u{2026}")
 
   # ---- 5A. MANHATTAN: BH vs Bonf × (all vs ARD-only) ----
   results_ard_only <- if ("ARD_selected" %in% names(results_df)) {
@@ -780,7 +779,7 @@ run_phenome_mr <- function(
   )
 
   # ---- 6) Signed enrichment analyses ----
-  logger::log_info("6) Enrichment analyses…")
+  logger::log_info("6) Enrichment analyses\u{2026}")
   enrich_try <- tryCatch(
     run_enrichment(
       results_df,
@@ -839,7 +838,7 @@ run_phenome_mr <- function(
 
   enrich <- enrich_try
 
-  logger::log_info("6A) Enrichment violin plots…")
+  logger::log_info("6A) Enrichment violin plots\u{2026}")
   cause_levels  <- c("cause_level_1","cause_level_2","cause_level_3")
   compare_mode  <- "cause_vs_rest_all"
 
@@ -947,7 +946,7 @@ run_phenome_mr <- function(
   # }
 
   # ---- 6D) β-scale IVW means ("beta" analysis) ----
-  logger::log_info("6D) Beta analysis (IVW mean MR β)…")
+  logger::log_info("6D) Beta analysis (IVW mean MR \u{03b2})\u{2026}")
 
   beta_tables <- list()
   beta_plots  <- list()

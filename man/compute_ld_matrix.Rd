@@ -20,7 +20,7 @@ compute_ld_matrix(
 \arguments{
 \item{exposure_snps}{Data frame of exposure instruments. Must contain
 \code{SNP}, \code{effect_allele.exposure}, \code{other_allele.exposure} (validated via
-\code{\link[=assert_exposure]{assert_exposure()}}).}
+\code{assert_exposure()}).}
 
 \item{ancestry}{Character ancestry label (mapped to a 1000G superpop via
 \code{\link[=ld_pop_from_ancestry]{ld_pop_from_ancestry()}}).}

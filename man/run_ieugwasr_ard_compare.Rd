@@ -66,6 +66,9 @@ exclusion filtering (default 5e-8)}
 
 \item{force_refresh}{If TRUE, force ard_compare() to refresh cached results}
 
+\item{sensitivity_pass_min}{Minimum number of sensitivity checks an outcome
+must pass to count as QC-approved; passed to \code{\link[=ard_compare]{ard_compare()}} (default 6).}
+
 \item{n_pheno_limit}{Optional positive integer passed through to
 \code{\link[=run_phenome_mr]{run_phenome_mr()}}. If supplied, truncates the outcome phenotype list to
 the first N rows for fast end-to-end integration tests. Default \code{NULL}

@@ -1,6 +1,6 @@
 # tests/testthat/test_coloc_clump.R
 #
-# Unit tests for clump_sumstats_to_ivs() AFTER its Job 2b refactor: the
+# Unit tests for clump_sumstats_to_ivs() after its refactor: the
 # function now does VCF query -> reshape to TwoSampleMR shape -> delegate
 # to preprocess_exposure_snps() for the unified pipeline (p-backoff,
 # clump, rsid, indel, palindromic, F-stat, MAF, INFO).
@@ -203,10 +203,10 @@ test_that("output passes assert_exposure() column requirements", {
   expect_silent(assert_exposure(ivs))
 })
 
-# ---- new ordering: indel/MAF dropped BEFORE clump (Job 4) ----------------
+# ---- new ordering: indel/MAF dropped BEFORE clump ----------------
 
 test_that("indels are dropped BEFORE clumping (regression for new order)", {
-  # rs1 is an indel; rs2, rs3 are SNVs. Job 4 order drops indels first
+  # rs1 is an indel; rs2, rs3 are SNVs. The pipeline order drops indels first
   # so the indel must NEVER reach the clump library.
   hits <- tibble::tibble(
     rsid = c("rs1","rs2","rs3"), seqnames = rep(1L, 3),

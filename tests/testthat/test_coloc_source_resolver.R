@@ -244,8 +244,8 @@ test_that("vcf_only: clump_sumstats_to_ivs called once with full clump_opts", {
   )
   expect_equal(r$mode, "vcf_only")
   expect_equal(observed$count, 1L)
-  # The full resolved clump_opts is plumbed through (Job 2b).
-  # Job 4 default: single-rung c(5e-8).
+  # The full resolved clump_opts is plumbed through.
+  # Default: single-rung c(5e-8).
   expect_equal(observed$clump_opts$p_backoff, c(5e-8))
   expect_equal(observed$clump_opts$r2, 0.001)
   expect_equal(observed$clump_opts$kb, 10000L)
@@ -268,7 +268,7 @@ test_that("vcf_only: 0-row return is NOT an error (downstream decides)", {
   expect_equal(nrow(r$exposure_snps), 0L)
 })
 
-# ---- ieugwasr (always local clump after Job 4) ----------------------------
+# ---- ieugwasr (always local clump) ----------------------------
 
 test_that("ieugwasr: extract_instruments called with clump = FALSE; local clump downstream", {
   fake_ivs <- mk_snps()
@@ -293,7 +293,7 @@ test_that("ieugwasr: extract_instruments called with clump = FALSE; local clump 
     cache_dir = tempdir(), verbose = FALSE
   )
   expect_equal(r$mode, "ieugwasr")
-  expect_false(isTRUE(observed$clump))   # NEVER server-clumped (Job 4)
+  expect_false(isTRUE(observed$clump))   # NEVER server-clumped
   expect_equal(cap$call_count, 1L)
   expect_true(isTRUE(cap$last_co$already_p_filtered))
   expect_false(isTRUE(cap$last_co$already_clumped))  # local clump runs in preprocess
@@ -470,7 +470,7 @@ test_that("defaults merge: user maf_min preserved, defaults filled in", {
   expect_equal(r$clump_opts_resolved$r2, 0.001)
   expect_equal(r$clump_opts_resolved$kb, 10000L)
   expect_equal(r$clump_opts_resolved$f_threshold, 10)
-  expect_equal(r$clump_opts_resolved$p_backoff, c(5e-8))   # Job 4 default
+  expect_equal(r$clump_opts_resolved$p_backoff, c(5e-8))   # default
   expect_false("prefer_server_clump" %in% names(r$clump_opts_resolved))
 })
 
@@ -560,7 +560,7 @@ test_that("deprecation: clump_opts$p_threshold translated to p_backoff via resol
   expect_null(cap$value$clump_opts_resolved$p_threshold)
 })
 
-# ---- ld_pop alignment notice (REMOVED in Job 4) ---------------------------
+# ---- ld_pop alignment notice (removed) ---------------------------
 # Now that clumping is always local with the ancestry-aware LD panel,
 # there's no panel mismatch to surface. The notice was removed; we
 # regression-test that no such warning fires for any ancestry.
