@@ -16,7 +16,11 @@ plot_enrichment_global_signed(
 
 \item{title}{Optional title.}
 
-\item{ring_q}{FDR threshold for red ring.}
+\item{Multiple_testing_correction}{\code{"bonferroni"} (default) draws two-sided
+Bonferroni cut-offs on the SES z-score axis; \code{"BH"} rings points whose
+BH q-value is below \code{alpha}.}
+
+\item{alpha}{Significance level (default 0.05).}
 }
 \description{
 One-row forest for the global signed SES.

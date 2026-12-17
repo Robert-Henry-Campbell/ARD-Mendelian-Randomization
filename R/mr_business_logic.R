@@ -16,6 +16,7 @@
 #'   `outcome_metadata_fn` (`function(rec) -> list(N, type, ncase, ncontrol, s)`).
 #'   Required only when `"coloc" \%in\% sensitivity_enabled`.
 #' @param verbose logical
+#' @param test logical; if `TRUE`, analyse only the first five outcomes (for quick checks)
 #' @return list(MR_df=updated, results_df=tidy summary)
 #' @export
 mr_business_logic <- function(
@@ -71,7 +72,7 @@ mr_business_logic <- function(
     # Vector PDF for submission
     ggplot2::ggsave(paste0(basepath, ".pdf"), plot,
                     width = w_mm, height = h_mm, units = "mm",
-                    device = cairo_pdf)
+                    device = grDevices::cairo_pdf)
     .ardmr_write_plot_data(plot, dir_path = dir_path, base_name = basename(basepath))
   }
 
@@ -166,7 +167,7 @@ mr_business_logic <- function(
   }
 
   for (k in seq_along(idx)) {
-    i <- idx[k]  # actual MR_df row we’re working on
+    i <- idx[k]  # actual MR_df row we're working on
 
     utils::setTxtProgressBar(pb, k)
     if (k %% 10 == 0 || k == n_to_run) {

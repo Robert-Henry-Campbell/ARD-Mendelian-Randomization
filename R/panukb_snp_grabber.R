@@ -9,8 +9,9 @@
 #' @param exposure_snps mapped SNPs (must include `panukb_chrom` and `panukb_pos`)
 #' @param MR_df tibble with provider info (must contain 'aws_link' and 'aws_link_tabix')
 #' @param ancestry character (AFR, AMR, CSA, EAS, EUR, MID)
-#' @param cache_dir (unused here; kept for parity)
+#' @param cache_dir cache root; tabix indices and per-outcome SNP results are cached under it
 #' @param verbose logical
+#' @param force_refresh logical; if `TRUE`, delete cached outcome SNP files and fetch them again
 #' @return MR_df with a new list-column `outcome_snps` (TwoSampleMR-formatted)
 #' @export
 #' @importFrom Rsamtools TabixFile headerTabix scanTabix open.TabixFile close.TabixFile

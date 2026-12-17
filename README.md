@@ -85,12 +85,13 @@ To install the development version in your R library:
 
 ```r
 # install.packages("pak") # if needed
-pak::pkg_install("aging-research-discovery/ARD-Mendelian-Randomization")
-# or: devtools::install_github("aging-research-discovery/ARD-Mendelian-Randomization")
+pak::pkg_install("Robert-Henry-Campbell/ARD-Mendelian-Randomization")
+# or: remotes::install_github("Robert-Henry-Campbell/ARD-Mendelian-Randomization")
 ```
 
-During installation Bioconductor packages (`Rsamtools`, `GenomicRanges`,
-`IRanges`) will also be installed via the `Remotes` field.
+The `Remotes` field in `DESCRIPTION` also installs the Bioconductor packages
+(`Rsamtools`, `GenomicRanges`, `IRanges`) and `TwoSampleMR` from the MRC IEU
+GitHub repository.
 
 ## Configure caching
 
@@ -110,6 +111,11 @@ ardmr::set_cache_dir("/absolute/path/to/cache")
 
 `ardmr_cache_dir()` will throw an error if the environment variable is missing,
 ensuring that expensive downloads never default to a temporary directory.
+
+`ardmr_cache_summary()` lists the size of each cache category, and
+`ardmr_cache_clean()` deletes one category (for example
+`category = "panukb_outcome_snps"`). `ardmr_cache_clean()` only lists the
+files it would delete unless you pass `dry_run = FALSE`.
 
 ## Preparing exposure instruments
 
@@ -199,9 +205,8 @@ The run hash is derived from the inputs (IV set, sensitivity panel, clump opts,
 coloc params, multiple-testing rule), so different parameter choices land in
 distinct folders and cannot overwrite each other. It has the form
 `<iv_hash>__<params_hash>`; the prefix matches the suffix on cached
-
 outcome-SNP files (`<phenotype>__<iv_hash>.rds`) so you can trace lineage at a
-glance. Variant lookups continue to be cached under provider-specific 
+glance. Variant lookups continue to be cached under provider-specific
 subdirectories so subsequent runs are faster.
 
 ### Quick test runs (`n_pheno_limit`)
@@ -218,8 +223,6 @@ Multiple-testing thresholds, p-values, and enrichment p-values from a
 truncated run are **not scientifically valid** — use this knob for
 debugging and pipeline regression-tests only. A `WARN` line is emitted in
 the run log so a truncated run is impossible to mistake for a full one.
-The `dev/integration_test_ieugwasr.R` script demonstrates the recommended
-usage.
 
 ## Running multiple analyses concurrently
 
@@ -451,9 +454,11 @@ inspected with `utils::data()` or `get_pkg_obj()`:
   causes among significant discoveries.
 - `logging.R` sets up structured logging via the `logger` package so runs can be
   audited later.
-- `dev/integration_test_ieugwasr.R` is a minimal end-to-end smoke test using
-  `n_pheno_limit` and a tiny exposure CSV; safe to run for ~5 outcomes to
-  confirm the pipeline is intact after a code change.
+- `inst/templates/` holds run scripts to copy and edit: a cache pre-download
+  script (`setup_download.R`), templates for genome-wide and cis MR with and
+  without colocalisation, and a template for OpenGWAS-driven runs
+  (`template_ieugwasr_genomewide.R`). After installation they are in
+  `system.file("templates", package = "ardmr")`.
 
 ### Phenoscanner deprecation and IEU OpenGWAS PheWAS support
 

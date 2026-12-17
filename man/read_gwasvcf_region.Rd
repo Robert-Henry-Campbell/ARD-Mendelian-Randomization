@@ -15,6 +15,26 @@ read_gwasvcf_region(
   verbose = TRUE
 )
 }
+\arguments{
+\item{vcf_path}{Path to a bgzipped, tabix-indexed GWAS-VCF (MRC-IEU format).}
+
+\item{chr}{Chromosome, with or without the \code{chr} prefix.}
+
+\item{start, end}{First and last base position of the region (GRCh37).}
+
+\item{genome_build}{Genome build of the file. Only \code{"GRCh37"} is supported.}
+
+\item{drop_indels}{Logical; drop indels and other non-SNV rows.}
+
+\item{info_min}{Minimum imputation quality (\code{SI} field). Variants with a
+missing value are kept.}
+
+\item{verbose}{Logical; log how many rows were dropped.}
+}
+\value{
+Tibble with columns \code{SNP}, \code{chr}, \code{pos}, \code{effect_allele},
+\code{other_allele}, \code{beta}, \code{se}, \code{eaf}, \code{pval}, \code{n} and \code{ncase}.
+}
 \description{
 Read a GWAS-VCF region and return a canonical exposure-region tibble.
 }

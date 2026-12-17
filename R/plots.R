@@ -149,8 +149,8 @@ manhattan_plot <- function(results_df,
 
   # ========== EFFECT DIRECTION COLOURING ==========
   df$effect_dir <- ifelse(is.finite(df$results_beta_ivw) & df$results_beta_ivw < 0,
-                          "Protective (β<0)", "Risk (β≥0)")
-  df$effect_dir <- factor(df$effect_dir, levels = c("Protective (β<0)", "Risk (β≥0)"))
+                          "Protective (\u{03b2}<0)", "Risk (\u{03b2}\u{2265}0)")
+  df$effect_dir <- factor(df$effect_dir, levels = c("Protective (\u{03b2}<0)", "Risk (\u{03b2}\u{2265}0)"))
 
   # ========== L2 BRACKETS ONLY ==========
   y_max   <- max(df$logp, na.rm = TRUE)
@@ -188,7 +188,7 @@ manhattan_plot <- function(results_df,
     ggplot2::geom_point(ggplot2::aes(colour = .data$effect_dir), alpha = 0.9, size = 1.6) +
     ggplot2::scale_colour_manual(
       name   = legend_title,
-      values = c("Protective (β<0)" = "grey60", "Risk (β≥0)" = "black")
+      values = c("Protective (\u{03b2}<0)" = "grey60", "Risk (\u{03b2}\u{2265}0)" = "black")
     ) +
     ggplot2::labs(x = NULL, y = expression(-log[10](p[IVW])), title = plot_title) +
     ggplot2::theme_minimal(base_size = 12) +
@@ -390,14 +390,14 @@ manhattan_plot_recolor <- function(results_df,
     dplyr::mutate(
       colour_group = dplyr::case_when(
         .data$sig %in% TRUE & is.finite(.data$results_beta_ivw) & .data$results_beta_ivw < 0 ~
-          "Significant protective (β<0)",
+          "Significant protective (\u{03b2}<0)",
         .data$sig %in% TRUE & is.finite(.data$results_beta_ivw) & .data$results_beta_ivw >= 0 ~
-          "Significant risk (β≥0)",
+          "Significant risk (\u{03b2}\u{2265}0)",
         TRUE ~ "Not significant"
       )
     )
 
-  colour_levels <- c("Not significant", "Significant protective (β<0)", "Significant risk (β≥0)")
+  colour_levels <- c("Not significant", "Significant protective (\u{03b2}<0)", "Significant risk (\u{03b2}\u{2265}0)")
   present_levels <- colour_levels[colour_levels %in% unique(df$colour_group)]
   df$colour_group <- factor(df$colour_group, levels = present_levels)
 
@@ -429,8 +429,8 @@ manhattan_plot_recolor <- function(results_df,
 
   colour_values <- c(
     "Not significant" = "#4B4B4B",
-    "Significant protective (β<0)" = "#1f78b4",
-    "Significant risk (β≥0)" = "#e31a1c"
+    "Significant protective (\u{03b2}<0)" = "#1f78b4",
+    "Significant risk (\u{03b2}\u{2265}0)" = "#e31a1c"
   )
 
   p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$idx, y = .data$logp)) +
@@ -533,7 +533,10 @@ manhattan_plot_recolor <- function(results_df,
 #' @param title Optional plot title; if NULL a default is constructed.
 #' @param subtitle Optional subtitle; if NULL a default is constructed.
 #' @param y_lab Y axis label (default "Cause").
-#' @param ring_q FDR threshold for red ring highlight (default 0.05).
+#' @param Multiple_testing_correction `"bonferroni"` (default) draws two-sided
+#'   Bonferroni cut-offs on the SES z-score axis; `"BH"` rings points whose
+#'   BH q-value is below `alpha`.
+#' @param alpha Significance level (default 0.05).
 #' @return A ggplot object.
 #' @export
 # ========== Directional (two-dot) forest ==========
@@ -581,10 +584,10 @@ plot_enrichment_directional_forest <- function(
     zthr <- .z_thr_bonf(m, alpha = alpha)
     p <- p +
       ggplot2::geom_vline(xintercept = c(-zthr, zthr),
-                          ggplot2::aes(linetype = sprintf("Bonferroni (α=%.2f, 2-sided)", alpha)),
+                          ggplot2::aes(linetype = sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha)),
                           linewidth = 0.5, alpha = 0.85) +
       ggplot2::scale_linetype_manual(
-        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (α=%.2f, 2-sided)", alpha))
+        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha))
       )
   } else {
     # BH: draw firebrick rings around significant points
@@ -592,18 +595,18 @@ plot_enrichment_directional_forest <- function(
     ring_df_risk <- df[is.finite(df$q_risk) & df$q_risk < alpha, , drop = FALSE]
     p <- p +
       ggplot2::geom_point(data = ring_df_prot,
-                          ggplot2::aes(x = SES_prot, y = cause_f, shape = "BH significant (q<α)"),
+                          ggplot2::aes(x = SES_prot, y = cause_f, shape = "BH significant (q<\u{03b1})"),
                           size = 5, stroke = 1.2, colour = "firebrick", fill = NA) +
       ggplot2::geom_point(data = ring_df_risk,
-                          ggplot2::aes(x = SES_risk,  y = cause_f, shape = "BH significant (q<α)"),
+                          ggplot2::aes(x = SES_risk,  y = cause_f, shape = "BH significant (q<\u{03b1})"),
                           size = 5, stroke = 1.2, colour = "firebrick", fill = NA) +
       ggplot2::scale_shape_manual(
-        name = "Significance:", values = c("BH significant (q<α)" = 21)
+        name = "Significance:", values = c("BH significant (q<\u{03b1})" = 21)
       )
   }
 
   p <- p +
-    ggplot2::scale_x_continuous("SES z-score (− protective  ←  0  →  risk +)",
+    ggplot2::scale_x_continuous("SES z-score (\u{2212} protective  \u{2190}  0  \u{2192}  risk +)",
                                 expand = ggplot2::expansion(mult = c(0.05,0.1))) +
     ggplot2::ylab(y_lab) +
     ggplot2::labs(title = title, subtitle = subtitle) +
@@ -637,9 +640,11 @@ plot_enrichment_directional_forest <- function(
 #'        "cause_vs_rest_all","ARD_in_cause_vs_ARD_elsewhere".
 #' @param title,subtitle Optional strings.
 #' @param y_lab Y axis label.
-#' @param ring_q FDR cutoff; red ring when q_signed < ring_q.
+#' @param Multiple_testing_correction `"bonferroni"` (default) draws two-sided
+#'   Bonferroni cut-offs on the SES z-score axis; `"BH"` rings points whose
+#'   BH q-value is below `alpha`.
+#' @param alpha Significance level (default 0.05).
 #' @export
-# ========== Signed (single-dot) forest ==========
 # ========== Signed (single-dot) forest ==========
 plot_enrichment_signed_forest <- function(
     by_cause_tbl, level, compare_mode,
@@ -687,26 +692,26 @@ plot_enrichment_signed_forest <- function(
     zthr <- .z_thr_bonf(m, alpha = alpha)
     p <- p +
       ggplot2::geom_vline(xintercept = c(-zthr, zthr),
-                          ggplot2::aes(linetype = sprintf("Bonferroni (α=%.2f, 2-sided)", alpha)),
+                          ggplot2::aes(linetype = sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha)),
                           linewidth = 0.5, alpha = 0.85) +
       ggplot2::scale_linetype_manual(
-        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (α=%.2f, 2-sided)", alpha))
+        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha))
       )
   } else {
     ring_df <- df[is.finite(df$q_signed) & df$q_signed < alpha, , drop = FALSE]
     p <- p +
       ggplot2::geom_point(
         data = ring_df,
-        ggplot2::aes(x = SES_signed, y = cause_f, shape = "BH significant (q<α)"),
+        ggplot2::aes(x = SES_signed, y = cause_f, shape = "BH significant (q<\u{03b1})"),
         size = 5, stroke = 1.2, colour = "firebrick", fill = NA
       ) +
       ggplot2::scale_shape_manual(
-        name = "Significance:", values = c("BH significant (q<α)" = 21)
+        name = "Significance:", values = c("BH significant (q<\u{03b1})" = 21)
       )
   }
 
   p <- p +
-    ggplot2::scale_x_continuous("SES z-score (− protective  ←  0  →  risk +)",
+    ggplot2::scale_x_continuous("SES z-score (\u{2212} protective  \u{2190}  0  \u{2192}  risk +)",
                                 expand = ggplot2::expansion(mult = c(0.05,0.1))) +
     ggplot2::ylab(y_lab) +
     ggplot2::labs(title = title, subtitle = subtitle) +
@@ -734,9 +739,11 @@ plot_enrichment_signed_forest <- function(
 #'
 #' @param global_tbl Output of enrichment_global_* with signed columns.
 #' @param title Optional title.
-#' @param ring_q FDR threshold for red ring.
+#' @param Multiple_testing_correction `"bonferroni"` (default) draws two-sided
+#'   Bonferroni cut-offs on the SES z-score axis; `"BH"` rings points whose
+#'   BH q-value is below `alpha`.
+#' @param alpha Significance level (default 0.05).
 #' @export
-# ========== Global (signed) one-dot summary ==========
 # ========== Global (signed) one-dot summary ==========
 plot_enrichment_global_signed <- function(
     global_tbl, title = NULL,
@@ -771,26 +778,26 @@ plot_enrichment_global_signed <- function(
     zthr <- .z_thr_bonf(1, alpha = alpha)
     p <- p +
       ggplot2::geom_vline(xintercept = c(-zthr, zthr),
-                          ggplot2::aes(linetype = sprintf("Bonferroni (α=%.2f, 2-sided)", alpha)),
+                          ggplot2::aes(linetype = sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha)),
                           linewidth = 0.5, alpha = 0.85) +
       ggplot2::scale_linetype_manual(
-        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (α=%.2f, 2-sided)", alpha))
+        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha))
       )
   } else {
     ring_df <- df[is.finite(df$q_signed) & df$q_signed < alpha, , drop = FALSE]
     p <- p +
       ggplot2::geom_point(
         data = ring_df,
-        ggplot2::aes(x = SES_signed, y = y, shape = "BH significant (q<α)"),
+        ggplot2::aes(x = SES_signed, y = y, shape = "BH significant (q<\u{03b1})"),
         size = 8, stroke = 1.3, colour = "firebrick", fill = NA
       ) +
       ggplot2::scale_shape_manual(
-        name = "Significance:", values = c("BH significant (q<α)" = 21)
+        name = "Significance:", values = c("BH significant (q<\u{03b1})" = 21)
       )
   }
 
   p <- p +
-    ggplot2::scale_x_continuous("SES z-score (− protective  ←  0  →  risk +)",
+    ggplot2::scale_x_continuous("SES z-score (\u{2212} protective  \u{2190}  0  \u{2192}  risk +)",
                                 expand = ggplot2::expansion(mult = c(0.05,0.1))) +
     ggplot2::labs(title = title, y = NULL) +
     ggplot2::theme_minimal(base_size = 11) +
@@ -908,7 +915,7 @@ plot_enrichment_global_signed <- function(
   alpha_formatted <- sub("^0\\.", ".", alpha_formatted)
   sig_labels <- c(
     sprintf("q < %s (BH)", alpha_formatted),
-    sprintf("q ≥ %s (BH)", alpha_formatted)
+    sprintf("q \u{2265} %s (BH)", alpha_formatted)
   )
   obs_df$signif_label <- ifelse(
     is.finite(obs_df$q_signed) & obs_df$q_signed < alpha,
@@ -1283,7 +1290,7 @@ plot_enrichment_group_heatmap <- function(
       all_diseases = "All diseases",
       scope
     )
-    subtitle <- sprintf("%s scope · cause vs rest (BH-adjusted q-values)", scope_label)
+    subtitle <- sprintf("%s scope \u{00b7} cause vs rest (BH-adjusted q-values)", scope_label)
   }
 
   df$label <- as.character(df$label)
@@ -1405,8 +1412,8 @@ volcano_plot <- function(results_df,
   }
 
   # Effect direction
-  df$effect_dir <- ifelse(df$results_beta_ivw < 0, "Protective (β<0)", "Risk (β≥0)")
-  df$effect_dir <- factor(df$effect_dir, levels = c("Protective (β<0)","Risk (β≥0)"))
+  df$effect_dir <- ifelse(df$results_beta_ivw < 0, "Protective (\u{03b2}<0)", "Risk (\u{03b2}\u{2265}0)")
+  df$effect_dir <- factor(df$effect_dir, levels = c("Protective (\u{03b2}<0)","Risk (\u{03b2}\u{2265}0)"))
 
   # Title
   exposure_lab <- tryCatch(as.character(exposure)[1], error = function(e) NA_character_)
@@ -1417,7 +1424,7 @@ volcano_plot <- function(results_df,
     ggplot2::geom_point(ggplot2::aes(colour = .data$effect_dir), alpha = 0.9, size = 1.7) +
     ggplot2::scale_colour_manual(
       name   = "Effect direction:",
-      values = c("Protective (β<0)" = "grey60", "Risk (β≥0)" = "black")
+      values = c("Protective (\u{03b2}<0)" = "grey60", "Risk (\u{03b2}\u{2265}0)" = "black")
     ) +
     ggplot2::geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.4, alpha = 0.7) +
     ggplot2::labs(
@@ -1570,14 +1577,14 @@ volcano_plot_recolor <- function(results_df,
     dplyr::mutate(
       colour_group = dplyr::case_when(
         .data$sig %in% TRUE & is.finite(.data$results_beta_ivw) & .data$results_beta_ivw < 0 ~
-          "Significant protective (β<0)",
+          "Significant protective (\u{03b2}<0)",
         .data$sig %in% TRUE & is.finite(.data$results_beta_ivw) & .data$results_beta_ivw >= 0 ~
-          "Significant risk (β≥0)",
+          "Significant risk (\u{03b2}\u{2265}0)",
         TRUE ~ "Not significant"
       )
     )
 
-  colour_levels <- c("Not significant", "Significant protective (β<0)", "Significant risk (β≥0)")
+  colour_levels <- c("Not significant", "Significant protective (\u{03b2}<0)", "Significant risk (\u{03b2}\u{2265}0)")
   present_levels <- colour_levels[colour_levels %in% unique(df$colour_group)]
   df$colour_group <- factor(df$colour_group, levels = present_levels)
 
@@ -1593,8 +1600,8 @@ volcano_plot_recolor <- function(results_df,
 
   colour_values <- c(
     "Not significant" = "#4B4B4B",
-    "Significant protective (β<0)" = "#1f78b4",
-    "Significant risk (β≥0)" = "#e31a1c"
+    "Significant protective (\u{03b2}<0)" = "#1f78b4",
+    "Significant risk (\u{03b2}\u{2265}0)" = "#e31a1c"
   )
 
   p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$results_beta_ivw, y = .data$logp)) +
@@ -1669,9 +1676,11 @@ volcano_plot_recolor <- function(results_df,
 #'
 #' @param global_tbl Output of enrichment_global_* with signed columns.
 #' @param title Optional title.
-#' @param ring_q FDR threshold for red ring.
+#' @param Multiple_testing_correction `"bonferroni"` (default) draws two-sided
+#'   Bonferroni cut-offs on the SES z-score axis; `"BH"` rings points whose
+#'   BH q-value is below `alpha`.
+#' @param alpha Significance level (default 0.05).
 #' @export
-# ========== Global (directional) one-row summary ==========
 # ========== Global (directional) one-row summary ==========
 plot_enrichment_global <- function(
     global_tbl, title = NULL,
@@ -1702,28 +1711,28 @@ plot_enrichment_global <- function(
     zthr <- .z_thr_bonf(1, alpha = alpha)
     p <- p +
       ggplot2::geom_vline(xintercept = c(-zthr, zthr),
-                          ggplot2::aes(linetype = sprintf("Bonferroni (α=%.2f, 2-sided)", alpha)),
+                          ggplot2::aes(linetype = sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha)),
                           linewidth = 0.5, alpha = 0.85) +
       ggplot2::scale_linetype_manual(
-        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (α=%.2f, 2-sided)", alpha))
+        name = "Significance:", values = setNames("dashed", sprintf("Bonferroni (\u{03b1}=%.2f, 2-sided)", alpha))
       )
   } else {
     ring_df_prot <- df[is.finite(df$q_prot) & df$q_prot < alpha, , drop = FALSE]
     ring_df_risk <- df[is.finite(df$q_risk) & df$q_risk < alpha, , drop = FALSE]
     p <- p +
       ggplot2::geom_point(data = ring_df_prot,
-                          ggplot2::aes(x = SES_prot, y = y, shape = "BH significant (q<α)"),
+                          ggplot2::aes(x = SES_prot, y = y, shape = "BH significant (q<\u{03b1})"),
                           size = 8, stroke = 1.3, colour = "firebrick", fill = NA) +
       ggplot2::geom_point(data = ring_df_risk,
-                          ggplot2::aes(x = SES_risk,  y = y, shape = "BH significant (q<α)"),
+                          ggplot2::aes(x = SES_risk,  y = y, shape = "BH significant (q<\u{03b1})"),
                           size = 8, stroke = 1.3, colour = "firebrick", fill = NA) +
       ggplot2::scale_shape_manual(
-        name = "Significance:", values = c("BH significant (q<α)" = 21)
+        name = "Significance:", values = c("BH significant (q<\u{03b1})" = 21)
       )
   }
 
   p <- p +
-    ggplot2::scale_x_continuous("SES z-score (− protective  ←  0  →  risk +)",
+    ggplot2::scale_x_continuous("SES z-score (\u{2212} protective  \u{2190}  0  \u{2192}  risk +)",
                                 expand = ggplot2::expansion(mult = c(0.05,0.1))) +
     ggplot2::labs(title = title, y = NULL) +
     ggplot2::theme_minimal(base_size = 11) +
@@ -1754,7 +1763,7 @@ plot_enrichment_global <- function(
 plot_beta_contrast_forest <- function(
     beta_tbl,
     title = NULL,
-    subtitle = "Within-cause mean β vs outside all other causes",
+    subtitle = "Within-cause mean \u{03b2} vs outside all other causes",
     Multiple_testing_correction = c("BH","bonferroni"),
     alpha = 0.05
 ) {
@@ -1771,7 +1780,7 @@ plot_beta_contrast_forest <- function(
   # default title from exposure if present
   if (is.null(title)) {
     exp_label <- if ("exposure" %in% names(df)) unique(na.omit(df$exposure))[1] else NA_character_
-    title <- sprintf("Cause-level contrast of mean MR β for %s",
+    title <- sprintf("Cause-level contrast of mean MR \u{03b2} for %s",
                      ifelse(is.na(exp_label) || !nzchar(exp_label), "exposure", exp_label))
   }
 
@@ -1786,7 +1795,7 @@ plot_beta_contrast_forest <- function(
       shape = 16, size = 2.8, colour = "black"
     ) +
     ggplot2::labs(
-      x = expression(Delta*beta ~ "(inside − outside, log-OR per 1 SD exposure)"),
+      x = expression(Delta*beta ~ "(inside \u{2212} outside, log-OR per 1 SD exposure)"),
       y = "Cause",
       title = title, subtitle = subtitle
     ) +
@@ -1804,12 +1813,12 @@ plot_beta_contrast_forest <- function(
     p <- p +
       ggplot2::geom_point(
         data = df[df$sig %in% TRUE, , drop = FALSE],
-        ggplot2::aes(x = delta_beta, y = cause_f, shape = "BH significant (q<α)"),
+        ggplot2::aes(x = delta_beta, y = cause_f, shape = "BH significant (q<\u{03b1})"),
         size = 4.2, stroke = 1.1, colour = "firebrick", fill = NA
       ) +
       ggplot2::scale_shape_manual(
         name = "Significance:",
-        values = c("BH significant (q<α)" = 21)
+        values = c("BH significant (q<\u{03b1})" = 21)
       )
   } else {
     # Bonferroni: show legend item + (optional) bold significant labels
@@ -1836,7 +1845,7 @@ plot_beta_contrast_forest <- function(
 plot_beta_contrast_forest_wrap <- function(
     beta_tbl,
     title = NULL,
-    subtitle = "Within-cause mean β vs outside all other causes",
+    subtitle = "Within-cause mean \u{03b2} vs outside all other causes",
     Multiple_testing_correction = c("BH","bonferroni"),
     alpha = 0.05
 ) {
@@ -1878,8 +1887,8 @@ plot_beta_contrast_forest_wrap <- function(
   if (!nzchar(units_label)) stop("`exposure_units` must be a non-empty string.", call. = FALSE)
   label_template <- switch(
     effect_scale,
-    odds_ratio = "Mean Δ odds ratio per %s",
-    absolute_risk = "Mean Δ absolute risk per %s"
+    odds_ratio = "Mean \u{0394} odds ratio per %s",
+    absolute_risk = "Mean \u{0394} absolute risk per %s"
   )
   sprintf(label_template, units_label)
 }
@@ -1918,7 +1927,7 @@ plot_beta_mean_forest <- function(
 
   if (is.null(title)) {
     exp_label <- if ("exposure" %in% names(df)) unique(na.omit(df$exposure))[1] else NA_character_
-    title <- sprintf("IVW mean MR β by cause (%s)",
+    title <- sprintf("IVW mean MR \u{03b2} by cause (%s)",
                      ifelse(is.na(exp_label) || !nzchar(exp_label), "exposure", exp_label))
   }
 
@@ -2060,7 +2069,7 @@ plot_beta_mean_global <- function(
 
   if (is.null(title)) {
     exp_label <- if ("exposure" %in% names(df)) unique(na.omit(df$exposure))[1] else NA_character_
-    title <- sprintf("Global IVW mean MR β (%s)",
+    title <- sprintf("Global IVW mean MR \u{03b2} (%s)",
                      ifelse(is.na(exp_label) || !nzchar(exp_label), "exposure", exp_label))
   }
 
@@ -2324,7 +2333,7 @@ plot_beta_mean_cause_compare <- function(
       } else {
         "All Diseases"
       }
-      title <- sprintf("%s IVW mean MR β (%s)", tools::toTitleCase(cause_level), scope_label)
+      title <- sprintf("%s IVW mean MR \u{03b2} (%s)", tools::toTitleCase(cause_level), scope_label)
     }
   }
 

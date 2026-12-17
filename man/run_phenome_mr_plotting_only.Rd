@@ -2,7 +2,7 @@
 % Please edit documentation in R/run_phenome_mr_plotting_only.R
 \name{run_phenome_mr_plotting_only}
 \alias{run_phenome_mr_plotting_only}
-\title{Run phenome-wide MR across phenotypes (orchestrator)}
+\title{Regenerate summary plots from a previous phenome-wide MR run}
 \usage{
 run_phenome_mr_plotting_only(
   run_output,
@@ -25,9 +25,11 @@ run_phenome_mr_plotting_only(
 )
 }
 \arguments{
+\item{run_output}{List returned by \code{\link[=run_phenome_mr]{run_phenome_mr()}}; its \code{MR_df} and
+\code{results_df} elements are used.}
+
 \item{exposure}{Character (mandatory) label for the exposure; used for
-naming output directories and plot titles.
-rsid, beta, se, effect_allele, other_allele, eaf, etc.).}
+naming output directories and plot titles.}
 
 \item{exposure_units}{Character (mandatory) description of the exposure
 units for β-scale plots.}
@@ -57,14 +59,12 @@ resources when using Neale data. One of "ask", "yes", or "no".}
 
 \item{force_refresh}{Logical; if \code{TRUE}, re-download remote resources even if
 they are already cached.}
-
-\item{Neale_GWAS_dir}{Optional path to Neale sumstats; created if missing.}
 }
 \value{
 A list: MR_df, results_df, manhattan (ggplot), volcano (ggplot)
 }
 \description{
-Builds the outcome plan, maps exposure SNPs, fetches outcome SNP rows,
-runs MR + sensitivity/QC, and returns results + plots. Phenotypes flagged by
-\code{ARD_selected} denote age-related diseases.
+Rebuilds the summary plots, enrichment analyses and beta analyses from the
+output of \code{\link[=run_phenome_mr]{run_phenome_mr()}}, without downloading data or re-running MR.
+Phenotypes flagged by \code{ARD_selected} denote age-related diseases.
 }

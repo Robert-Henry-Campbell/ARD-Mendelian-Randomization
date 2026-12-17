@@ -177,7 +177,7 @@ ld_reference_checker <- function(pop, ld_ref_dir,
 #'
 #' @param exposure_snps Data frame of exposure instruments. Must contain
 #'   `SNP`, `effect_allele.exposure`, `other_allele.exposure` (validated via
-#'   [assert_exposure()]).
+#'   `assert_exposure()`).
 #' @param ancestry Character ancestry label (mapped to a 1000G superpop via
 #'   [ld_pop_from_ancestry()]).
 #' @param cache_dir Cache root (default [ardmr_cache_dir()]). RDS caches go to
@@ -258,7 +258,7 @@ compute_ld_matrix <- function(exposure_snps,
 
   if (is.null(result)) {
     if (nrow(exp) == 1L) {
-      if (verbose) logger::log_info("LD: single-SNP exposure '{exp$SNP[1]}' — writing 1x1 identity without invoking PLINK.")
+      if (verbose) logger::log_info("LD: single-SNP exposure '{exp$SNP[1]}' \u{2014} writing 1x1 identity without invoking PLINK.")
       mat <- matrix(1.0, 1L, 1L, dimnames = list(exp$SNP, exp$SNP))
       result <- list(
         matrix = mat,

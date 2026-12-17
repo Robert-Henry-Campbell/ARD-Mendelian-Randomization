@@ -119,7 +119,7 @@ test_that("ard_compare forwards ieu_id from groups to run_phenome_mr", {
   expect_false(isTRUE(captured$acknowledge_no_coloc))
 })
 
-# ---- Job 3: clump_opts plumbing ------------------------------------------
+# ---- clump_opts plumbing ------------------------------------------
 
 mk_curated_snps <- function() {
   tibble::tibble(
@@ -190,29 +190,28 @@ test_that("ard_compare exposes clump_opts as a formal parameter", {
   expect_true(isTRUE(default$already_p_filtered))
 })
 
-# ---- Job 3: structural checks on ard_compare_grouped_ieugwasr.R ---------
+# ---- structural checks on ard_compare_grouped_ieugwasr.R ---------
 
 test_that("inline literal p-value backoff ladder no longer present in ieugwasr runner", {
   src_path <- testthat::test_path("..", "..", "R", "ard_compare_grouped_ieugwasr.R")
   skip_if_not(file.exists(src_path), "Source file not found")
   src <- paste(readLines(src_path), collapse = "\n")
-  # No hardcoded c(p_threshold, 5e-7, 5e-6) literal anywhere (Job 3
-  # removed the original; Job 4 does NOT silently re-introduce it).
+  # No hardcoded c(p_threshold, 5e-7, 5e-6) literal anywhere.
   expect_false(grepl("c\\(p_threshold,\\s*5e-7,\\s*5e-6\\)", src),
                info = "Inline c(p_threshold, 5e-7, 5e-6) literal must be gone.")
-  # Job 4: default behaviour must be a single rung c(p_threshold).
+  # Default behaviour must be a single rung c(p_threshold).
   expect_match(src, "if\\s*\\(is\\.null\\(p_backoff\\)\\)\\s*c\\(p_threshold\\)",
                info = "Runner must default to a single-rung ladder when p_backoff is NULL.")
 })
 
-# ---- Job 4: p_backoff parameter and local-clumping refactor --------------
+# ---- p_backoff parameter and local clumping --------------
 
 test_that("run_ieugwasr_ard_compare has a p_backoff formal parameter (default NULL)", {
   expect_true("p_backoff" %in% names(formals(run_ieugwasr_ard_compare)))
   expect_null(eval(formals(run_ieugwasr_ard_compare)$p_backoff))
 })
 
-test_that("get_instruments uses local clumping via preprocess_exposure_snps (Job 4)", {
+test_that("get_instruments uses local clumping via preprocess_exposure_snps", {
   src_path <- testthat::test_path("..", "..", "R", "ard_compare_grouped_ieugwasr.R")
   skip_if_not(file.exists(src_path), "Source file not found")
   lines <- readLines(src_path)
@@ -236,7 +235,7 @@ test_that("get_instruments uses local clumping via preprocess_exposure_snps (Job
   block <- paste(lines[start[1]:end], collapse = "\n")
   # Must NOT use the old server-clump default (clump = TRUE) anywhere.
   expect_false(grepl("clump\\s*=\\s*TRUE", block),
-               info = "get_instruments must not server-clump (Job 4 always-local).")
+               info = "get_instruments must not server-clump (always local).")
   # Must call extract_instruments with clump = FALSE.
   expect_match(block, "clump\\s*=\\s*FALSE",
                info = "get_instruments must call extract_instruments(clump = FALSE).")
@@ -251,7 +250,7 @@ test_that("get_instruments uses local clumping via preprocess_exposure_snps (Job
                info = "get_instruments must pass already_clumped = FALSE for local clump.")
 })
 
-test_that("per-row clump_opts in run_ieugwasr_ard_compare includes p_backoff (Job 4)", {
+test_that("per-row clump_opts in run_ieugwasr_ard_compare includes p_backoff", {
   src_path <- testthat::test_path("..", "..", "R", "ard_compare_grouped_ieugwasr.R")
   skip_if_not(file.exists(src_path), "Source file not found")
   lines <- readLines(src_path)

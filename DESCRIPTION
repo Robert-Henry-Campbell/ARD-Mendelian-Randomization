@@ -1,10 +1,19 @@
 Package: ardmr
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
+Title: Phenome-Wide Mendelian Randomization for Age-Related Diseases
+Version: 0.1.0
 Authors@R:
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Robert", "Campbell", , "h.campbell.robert@gmail.com", role = c("aut", "cre", "cph"))
+Description: Runs one-exposure, phenome-wide Mendelian randomization (MR)
+    against age-related diseases and other outcomes, using Pan-UK Biobank and
+    Neale Lab UK Biobank genome-wide association summary statistics. Maps
+    exposure instruments to outcome variants, harmonises alleles, fits
+    inverse-variance weighted and robust MR estimators, scores each outcome
+    on a panel of sensitivity checks that includes Bayesian colocalisation,
+    applies multiple-testing correction, groups outcomes by Global Burden of
+    Disease cause, and draws volcano, Manhattan and enrichment plots.
 License: MIT + file LICENSE
+URL: https://github.com/Robert-Henry-Campbell/ARD-Mendelian-Randomization
+BugReports: https://github.com/Robert-Henry-Campbell/ARD-Mendelian-Randomization/issues
 Depends:
     R (>= 4.1)
 Imports:
@@ -46,7 +55,8 @@ Remotes:
     bioc::IRanges,
     bioc::Rsamtools,
     mrcieu/genetics.binaRies,
-    mrcieu/gwasvcf
+    mrcieu/gwasvcf,
+    mrcieu/TwoSampleMR
 SystemRequirements: PLINK 1.9 or 2.0 (https://www.cog-genomics.org/plink/) for LD matrix computation
 Config/testthat/edition: 3
 Encoding: UTF-8
