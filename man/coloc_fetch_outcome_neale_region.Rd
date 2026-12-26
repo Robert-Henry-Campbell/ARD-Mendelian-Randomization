@@ -36,6 +36,8 @@ coloc_fetch_outcome_neale_region(
 Tibble with \verb{SNP, chr, pos, effect_allele, other_allele, beta, se, eaf, pval}.
 }
 \description{
-Fetch outcome regional summary statistics from a Neale Lab .tsv.bgz file
+A chromosome slice that is already in the cache is used as it is, so the
+full GWAS file is needed on disk only for a chromosome that has not been
+read before. Without a slice and without a file, the result is empty.
 }
 \keyword{internal}

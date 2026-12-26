@@ -210,6 +210,28 @@ test_that("coloc_fetch_outcome_neale_region: missing file returns empty (no stop
   expect_equal(nrow(out), 0L)
 })
 
+test_that("coloc_fetch_outcome_neale_region: uses the cached slice when the GWAS file is gone", {
+  fp <- fixture_path()
+  testthat::skip_if(!file.exists(fp), "test fixture missing")
+  cd <- cache_dir_test()
+  gwas_dir <- file.path(cd, "gwas")
+  dir.create(gwas_dir)
+  file.copy(fp, gwas_dir)
+  rec <- tibble::tibble(File = basename(fp))
+  fetch <- function(chr) coloc_fetch_outcome_neale_region(
+    rec = rec, sex = "female", chr = chr,
+    start = 38500000L, end = 39500000L,
+    neale_dir = gwas_dir, cache_dir = cd, verbose = FALSE
+  )
+  with_file <- fetch("6")
+  expect_true(nrow(with_file) > 0)
+
+  unlink(file.path(gwas_dir, basename(fp)))
+  expect_identical(fetch("6"), with_file)
+  # chromosome 1 was never read, so there is no slice to fall back on
+  expect_equal(nrow(fetch("1")), 0L)
+})
+
 test_that("coloc_fetch_outcome_neale_region: empty window returns empty tibble", {
   fp <- fixture_path()
   testthat::skip_if(!file.exists(fp), "test fixture missing")

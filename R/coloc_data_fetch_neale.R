@@ -91,6 +91,10 @@
 
 #' Fetch outcome regional summary statistics from a Neale Lab .tsv.bgz file
 #'
+#' A chromosome slice that is already in the cache is used as it is, so the
+#' full GWAS file is needed on disk only for a chromosome that has not been
+#' read before. Without a slice and without a file, the result is empty.
+#'
 #' @param rec One-row tibble/data.frame from MR_df, must hold a `File` column.
 #' @param sex Outcome sex stratum (`"male"` or `"female"`); informational here
 #'   (file selection happens upstream in `Outcome_setup()`).
@@ -120,10 +124,6 @@ coloc_fetch_outcome_neale_region <- function(rec, sex, chr, start, end,
     return(empty)
   }
   file_path <- file.path(neale_dir, basename(fname))
-  if (!file.exists(file_path)) {
-    logger::log_warn("coloc[neale]: file not found on disk: {file_path}; skipping")
-    return(empty)
-  }
 
   chr_chr <- as.character(chr)
   start_i <- as.integer(start)

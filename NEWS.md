@@ -13,6 +13,11 @@
   PP.H1 towards 1. Beta and SE are now divided by `s * (1 - s)` first. Earlier
   coloc results for `sex = "male"` and `sex = "female"` are invalid.
 
+## Neale regions from the cache
+
+- `coloc_fetch_outcome_neale_region()` uses the cached chromosome slice when
+  the full GWAS file is no longer on disk.
+
 ## coloc.susie fixes
 
 - **Bug fix: LD signs.** `compute_ld_matrix()` ran PLINK 1.9 `--r square`
