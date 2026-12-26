@@ -1,5 +1,35 @@
 # ardmr (development version)
 
+## coloc pass rule
+
+- **Behaviour change: coloc passes when PP.H4 > PP.H3** (`coloc.abf`), i.e.
+  when a shared causal variant is more probable than confounding by LD. The
+  previous rule was PP.H4 > 0.80. The rule sits in `.coloc_abf_pass()`.
+- New `pp_h3_abf` in the per-locus table and `results_coloc_PPH3` in `MR_df`
+  and `results_df`. `coloc_plot_sensitivity()` shades p12 values that meet the
+  new rule.
+- **Bug fix: scale of Neale case-control outcomes.** Neale round 2 betas are
+  risk differences, but `coloc.abf` read them as log odds ratios, which forced
+  PP.H1 towards 1. Beta and SE are now divided by `s * (1 - s)` first. Earlier
+  coloc results for `sex = "male"` and `sex = "female"` are invalid.
+
+## coloc.susie fixes
+
+- **Bug fix: LD signs.** `compute_ld_matrix()` ran PLINK 1.9 `--r square`
+  without `--keep-allele-order`, so r was signed on the panel minor allele
+  while `.harmonise_ld_signs()` assumed the `.bim` A1; 16-41% of SNPs per
+  locus had wrong-sign LD. The cache key now includes alleles, so old LD RDS
+  files (and earlier `exposure_snps_ld_matrix.csv` outputs) are not reused.
+- **Bug fix: `D$s` partial-matched `D$snp`** for quantitative traits, so
+  `coloc.susie` failed at every quant-exposure locus.
+- `coloc.susie` now uses the pipeline priors and stops after 100 iterations
+  instead of escalating; it is skipped when max |z| < 4 in either trait. New
+  `susie_status` column; LD and artefact errors are logged, not swallowed.
+- **Behaviour change: coloc passes on ABF only.** `method_passed`,
+  `results_coloc_n_loci_pass`, `results_coloc_max_PPH4` and
+  `results_coloc_method` ignore SuSiE; `pp_h4_susie_max` is diagnostic.
+  Previous `coloc_susie_summary.csv` results and "susie" passes are invalid.
+
 ## Job 4 follow-ups
 
 - **Bug fix: resolver now honors user-supplied `already_clumped` /

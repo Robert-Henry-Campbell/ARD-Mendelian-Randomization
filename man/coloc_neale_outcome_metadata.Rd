@@ -12,7 +12,9 @@ coloc_neale_outcome_metadata(rec, sex)
 \item{sex}{Outcome sex stratum (informational).}
 }
 \value{
-list(N, type, ncase, ncontrol, s).
+list(N, type, ncase, ncontrol, s, beta_scale). \code{beta_scale} is
+\code{"risk_difference"} for case-control traits: Neale round 2 fits linear
+models, so betas are converted to log odds ratios before \code{coloc.abf}.
 }
 \description{
 Mirrors \code{coloc_panukb_outcome_metadata()}. Pulls from columns merged into

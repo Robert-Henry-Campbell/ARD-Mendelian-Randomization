@@ -37,7 +37,10 @@ tibble of exposure SNPs with \verb{chr, pos, effect_allele, other_allele, beta, 
 
 \item{outcome_region_fetcher}{Same signature as \code{exposure_region_fetcher}.}
 
-\item{outcome_metadata}{Same shape as \code{exposure_metadata}.}
+\item{outcome_metadata}{Same shape as \code{exposure_metadata}. If it also holds
+\code{beta_scale = "risk_difference"} (linear GWAS of a binary trait), outcome
+beta and SE are divided by \code{s * (1 - s)} to approximate log odds ratios,
+the scale of coloc's case-control prior.}
 
 \item{window_kb}{Half-window around each IV (default 500).}
 
@@ -50,12 +53,18 @@ tibble of exposure SNPs with \verb{chr, pos, effect_allele, other_allele, beta, 
 \item{skip_mhc}{Skip loci overlapping chr6:25Mb-35Mb (default \code{TRUE}).}
 
 \item{susie_always}{Try coloc.susie whenever LD is computable, regardless
-of IV count in the locus (default \code{TRUE}).}
+of IV count in the locus (default \code{TRUE}). SuSiE is skipped when max |z|
+< 4 in either trait.}
 
 \item{verbose}{Logical.}
 }
 \value{
-Tibble (one row per locus) with \verb{locus_id, chr, start, end, n_ivs_in_locus, n_snps_used, pp_h4_abf, pp_h4_susie_max, method_passed, coloc_dir}.
+Tibble (one row per locus) with \verb{locus_id, chr, start, end, n_ivs_in_locus, n_snps_used, pp_h3_abf, pp_h4_abf, pp_h4_susie_max, method_passed, coloc_dir, susie_status}. \code{method_passed} is \code{"abf"} when
+PP.H4 (abf) > PP.H3 (abf), i.e. a shared causal variant is more probable
+than confounding by LD, else \code{"none"}; SuSiE results are diagnostic only.
+\code{susie_status} is
+one of \code{ok}, \code{no_cs}, \code{weak_signal} (max |z| < 4 in a trait), \code{no_ld},
+\code{not_attempted}, or \verb{error:<message>}.
 }
 \description{
 Run coloc.abf (+ coloc.susie when LD computable) per IV-region.

@@ -168,7 +168,7 @@ ld_reference_checker <- function(pop, ld_ref_dir,
 #' Wraps PLINK 1.9/2.0 to compute the signed r LD matrix between the SNPs in
 #' `exposure_snps`, using the MRC-IEU 1000G reference panel for the
 #' superpopulation derived from `ancestry`. Results are cached on disk by
-#' (sorted SNPs + population + panel version), and optionally written as a
+#' (sorted SNPs with alleles + population + panel version), and optionally written as a
 #' CSV at `out_csv`. Sign is harmonised so that a positive entry corresponds
 #' to the exposure effect alleles being correlated in the reference panel.
 #'
@@ -239,7 +239,8 @@ compute_ld_matrix <- function(exposure_snps,
 
   cache_subdir <- file.path(cache_dir, "ld")
   if (!dir.exists(cache_subdir)) dir.create(cache_subdir, recursive = TRUE, showWarnings = FALSE)
-  cache_key <- .ld_cache_key(exp$SNP, ld_pop, panel_version)
+  cache_key <- .ld_cache_key(paste(exp$SNP, exp$effect_allele.exposure, exp$other_allele.exposure),
+                             ld_pop, panel_version)
   cache_path <- file.path(cache_subdir, paste0(cache_key, ".rds"))
 
   used_cache <- FALSE
@@ -492,6 +493,7 @@ compute_ld_matrix <- function(exposure_snps,
     "--bfile",         bfile_prefix,
     "--extract",       snps_file,
     "--r",             "square",
+    "--keep-allele-order",
     "--write-snplist",
     "--out",           out_prefix
   )
@@ -563,9 +565,8 @@ compute_ld_matrix <- function(exposure_snps,
     ))
   }
 
-  D <- diag(signs[kept_idx], nrow = length(kept_idx))
-  sub_mat <- ld_mat[kept_idx, kept_idx, drop = FALSE]
-  out <- D %*% sub_mat %*% D
+  s <- signs[kept_idx]
+  out <- ld_mat[kept_idx, kept_idx, drop = FALSE] * outer(s, s)
 
   list(
     matrix          = out,

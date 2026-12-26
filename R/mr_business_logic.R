@@ -127,6 +127,7 @@ mr_business_logic <- function(
   add_col("results_coloc_n_loci_total",   NA_integer_)
   add_col("results_coloc_n_loci_pass",    NA_integer_)
   add_col("results_coloc_max_PPH4",       NA_real_)
+  add_col("results_coloc_PPH3",           NA_real_)
   add_col("results_coloc_method",         NA_character_)
   add_col("results_checks_attempted",     NA_integer_)
   add_col("results_checks_passed",        NA_integer_)
@@ -420,10 +421,11 @@ mr_business_logic <- function(
       chk_Steiger <- NA
     }
 
-    # 4) Colocalization (coloc.abf + coloc.susie when 2+ IVs in a region)
+    # 4) Colocalization (coloc.abf decides; coloc.susie diagnostic only)
     coloc_tbl <- tibble::tibble()
     coloc_n_total <- NA_integer_; coloc_n_pass <- NA_integer_
     coloc_max_h4 <- NA_real_;     coloc_method <- NA_character_
+    coloc_h3 <- NA_real_
     chk_Coloc <- NA
     ivw_b_for_gate  <- as.numeric(ivw["b"])
     ivw_se_for_gate <- as.numeric(ivw["se"])
@@ -512,15 +514,15 @@ mr_business_logic <- function(
               bump_skip("loci_returned_no_artefact_dir")
             }
             coloc_n_total <- nrow(coloc_tbl)
-            pass_vec <- (coloc_tbl$pp_h4_abf > 0.80) |
-                        (!is.na(coloc_tbl$pp_h4_susie_max) & coloc_tbl$pp_h4_susie_max > 0.80)
-            pass_vec[is.na(pass_vec)] <- FALSE
+            pass_vec <- .coloc_abf_pass(coloc_tbl$pp_h3_abf, coloc_tbl$pp_h4_abf)
             coloc_n_pass <- sum(pass_vec)
-            v <- c(coloc_tbl$pp_h4_abf, coloc_tbl$pp_h4_susie_max)
-            v <- v[is.finite(v)]
-            if (length(v)) coloc_max_h4 <- max(v)
+            top <- which.max(coloc_tbl$pp_h4_abf)
+            if (length(top)) {
+              coloc_max_h4 <- coloc_tbl$pp_h4_abf[top]
+              coloc_h3     <- coloc_tbl$pp_h3_abf[top]
+            }
             if (any(pass_vec)) {
-              coloc_method <- if (any(coloc_tbl$method_passed == "susie")) "susie" else "abf"
+              coloc_method <- "abf"
             } else {
               coloc_method <- "none"
             }
@@ -577,6 +579,7 @@ mr_business_logic <- function(
     MR_df$results_coloc_n_loci_total[i] <- coloc_n_total
     MR_df$results_coloc_n_loci_pass[i]  <- coloc_n_pass
     MR_df$results_coloc_max_PPH4[i]     <- coloc_max_h4
+    MR_df$results_coloc_PPH3[i]         <- coloc_h3
     MR_df$results_coloc_method[i]       <- coloc_method
     MR_df$results_checks_attempted[i]   <- checks_attempted
     MR_df$results_checks_passed[i]      <- checks_passed

@@ -26,6 +26,7 @@ test_that("coloc_neale_outcome_metadata: binary cc trait", {
   expect_equal(m$ncase, 100)
   expect_equal(m$ncontrol, 1000)
   expect_equal(m$s, 100 / 1100)
+  expect_equal(m$beta_scale, "risk_difference")
 })
 
 test_that("coloc_neale_outcome_metadata: categorical with cases is cc", {
@@ -50,6 +51,7 @@ test_that("coloc_neale_outcome_metadata: continuous_irnt is quant", {
   expect_true(is.na(m$ncase))
   expect_true(is.na(m$ncontrol))
   expect_true(is.na(m$s))
+  expect_true(is.na(m$beta_scale))
 })
 
 test_that("coloc_neale_outcome_metadata: N falls back to ncase + ncontrol when n_non_missing missing", {

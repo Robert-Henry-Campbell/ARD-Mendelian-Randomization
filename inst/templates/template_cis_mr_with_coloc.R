@@ -115,5 +115,5 @@ ard_compare(
 #   exclusive (R/coloc_source_resolver.R:48-50). Pick one per group.
 # - Non-EUR ancestries are only allowed with sex = "both"
 #   (R/ard_compare.R:261-268).
-# - For drug-target MR, coloc PP.H4 > 0.8 is the most informative sensitivity
+# - For drug-target MR, coloc (PP.H4 > PP.H3) is the most informative sensitivity
 #   anchor when IV counts are small; MR-Egger / median / mode get noisy.

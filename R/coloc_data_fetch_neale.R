@@ -168,7 +168,9 @@ coloc_fetch_outcome_neale_region <- function(rec, sex, chr, start, end,
 #'
 #' @param rec One-row tibble/data.frame from MR_df.
 #' @param sex Outcome sex stratum (informational).
-#' @return list(N, type, ncase, ncontrol, s).
+#' @return list(N, type, ncase, ncontrol, s, beta_scale). `beta_scale` is
+#'   `"risk_difference"` for case-control traits: Neale round 2 fits linear
+#'   models, so betas are converted to log odds ratios before `coloc.abf`.
 #' @keywords internal
 #' @export
 coloc_neale_outcome_metadata <- function(rec, sex) {
@@ -194,5 +196,6 @@ coloc_neale_outcome_metadata <- function(rec, sex) {
     type <- if (!is.na(ncase) && ncase > 0) "cc" else "quant"
     s <- if (!is.na(ncase) && !is.na(ncontrol) && (ncase + ncontrol) > 0) ncase / (ncase + ncontrol) else NA_real_
   }
-  list(N = N, type = type, ncase = ncase, ncontrol = ncontrol, s = s)
+  list(N = N, type = type, ncase = ncase, ncontrol = ncontrol, s = s,
+       beta_scale = if (type == "cc") "risk_difference" else NA_character_)
 }

@@ -10,7 +10,7 @@ coloc_plot_sensitivity(
   exp_label = NULL,
   out_label = NULL,
   wrap = 30,
-  rule = "H4 > 0.8",
+  rule = "H4 > H3",
   w_in = 7.2,
   h_in = 5.4,
   left_mar = 4.4,
@@ -30,7 +30,9 @@ lines. NULL leaves the default \code{"trait 1"} / \code{"trait 2"}.}
 
 \item{wrap}{Integer. Wrap width in characters for trait labels.}
 
-\item{rule}{Sensitivity rule passed straight to \code{coloc::sensitivity()}.}
+\item{rule}{Sensitivity rule passed straight to \code{coloc::sensitivity()}. The
+default is the package's coloc pass rule; p12 values that meet it are
+shaded green.}
 
 \item{w_in, h_in}{Plot dimensions in inches.}
 

@@ -51,8 +51,8 @@ The primary entry point is [`run_phenome_mr()`](./R/run_phenome_mr.R), which:
   estimators, and records up to nine sensitivity checks (including Bayesian
   colocalisation) with configurable pass thresholds.
 - **Bayesian colocalisation.** `coloc_business_logic()` runs `coloc::coloc.abf`
-  on a ±500 kb window around each IV and `coloc::coloc.susie` whenever a
-  per-locus LD matrix is computable. Per-locus artefacts (CSV summaries,
+  on a ±500 kb window around each IV and, as a diagnostic, `coloc::coloc.susie`
+  whenever a per-locus LD matrix is computable and max |z| ≥ 4 in both traits. Per-locus artefacts (CSV summaries,
   stacked locus-zoom plots, sensitivity curves) are written under
   `<run_dir>/<outcome_slug>/coloc/<chrX_start_end>/`. See [Colocalisation](#colocalisation).
 - **Plotting + enrichment.** Helpers such as `plots.R`,
@@ -284,9 +284,10 @@ permit:
 6. Weighted median estimate within one IVW standard error
 7. Weighted mode estimate within one IVW standard error
 8. Leave-one-out analysis shows no sign-flip and Steiger filtering failures ≤ 30%
-9. Bayesian colocalisation PP.H4 > 0.80 in at least one IV-anchored locus
-   (`coloc.abf`, with `coloc.susie` as a multi-causal-variant supplement when
-   LD is computable). Only computed for outcomes that pass the gating rules
+9. Bayesian colocalisation (`coloc.abf`) PP.H4 > PP.H3 in at least one
+   IV-anchored locus, i.e. a shared causal variant is more probable than
+   confounding by LD (`coloc.susie` is reported as a diagnostic only and does
+   not affect the pass). Only computed for outcomes that pass the gating rules
    described in [Colocalisation](#colocalisation).
 
 `sensitivity_pass_min` defines how many of the enabled checks an outcome must
@@ -301,8 +302,9 @@ Bayesian colocalisation is run as one of the sensitivity checks via
 window around each IV (overlapping windows are merged), pulls regional
 summary statistics for both the exposure and the outcome, and applies
 `coloc::coloc.abf`. Where in-sample-style LD is computable against the
-1000G v3 panel, `coloc::coloc.susie` is also fitted to relax the
-single-causal-variant assumption. The MHC region (chr6:25–35 Mb) is
+1000G v3 panel and max |z| ≥ 4 in both traits, `coloc::coloc.susie` is also
+fitted as a diagnostic (`pp_h4_susie_max`, `susie_status`); it does not affect
+the pass. The MHC region (chr6:25–35 Mb) is
 skipped by default; toggle with `coloc_skip_mhc = FALSE`.
 
 ### Required exposure data
@@ -360,9 +362,10 @@ Per-outcome columns are added to the returned `MR_df` and `results_df`:
 | column | meaning |
 |---|---|
 | `results_coloc_n_loci_total`  | merged loci tested for that outcome |
-| `results_coloc_n_loci_pass`   | loci with PP.H4 > 0.80 |
-| `results_coloc_max_PPH4`      | max PP.H4 across all loci (abf and susie) |
-| `results_coloc_method`        | "susie" / "abf" / "none" — which method's PP.H4 cleared 0.80 |
+| `results_coloc_n_loci_pass`   | loci with PP.H4 (abf) > PP.H3 (abf) |
+| `results_coloc_max_PPH4`      | max PP.H4 (abf) across all loci |
+| `results_coloc_PPH3`          | PP.H3 (abf) at the locus with the max PP.H4 |
+| `results_coloc_method`        | "abf" / "none" — whether any locus has PP.H4 > PP.H3 |
 
 ### Run-level diagnostics
 

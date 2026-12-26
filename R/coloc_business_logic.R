@@ -13,18 +13,27 @@
 #' @param exposure_metadata `list(N, type, ncase, ncontrol, s)`.
 #' @param ancestry Ancestry code (1000G + Pan-UKB style, e.g. `"EUR"`).
 #' @param outcome_region_fetcher Same signature as `exposure_region_fetcher`.
-#' @param outcome_metadata Same shape as `exposure_metadata`.
+#' @param outcome_metadata Same shape as `exposure_metadata`. If it also holds
+#'   `beta_scale = "risk_difference"` (linear GWAS of a binary trait), outcome
+#'   beta and SE are divided by `s * (1 - s)` to approximate log odds ratios,
+#'   the scale of coloc's case-control prior.
 #' @param window_kb Half-window around each IV (default 500).
 #' @param plot_dir Directory for per-locus artefacts (`""` = off).
 #' @param cache_dir Cache directory.
 #' @param priors Coloc priors as `list(p1, p2, p12)`.
 #' @param skip_mhc Skip loci overlapping chr6:25Mb-35Mb (default `TRUE`).
 #' @param susie_always Try coloc.susie whenever LD is computable, regardless
-#'   of IV count in the locus (default `TRUE`).
+#'   of IV count in the locus (default `TRUE`). SuSiE is skipped when max |z|
+#'   < 4 in either trait.
 #' @param verbose Logical.
 #' @return Tibble (one row per locus) with `locus_id, chr, start, end,
-#'   n_ivs_in_locus, n_snps_used, pp_h4_abf, pp_h4_susie_max, method_passed,
-#'   coloc_dir`.
+#'   n_ivs_in_locus, n_snps_used, pp_h3_abf, pp_h4_abf, pp_h4_susie_max,
+#'   method_passed, coloc_dir, susie_status`. `method_passed` is `"abf"` when
+#'   PP.H4 (abf) > PP.H3 (abf), i.e. a shared causal variant is more probable
+#'   than confounding by LD, else `"none"`; SuSiE results are diagnostic only.
+#'   `susie_status` is
+#'   one of `ok`, `no_cs`, `weak_signal` (max |z| < 4 in a trait), `no_ld`,
+#'   `not_attempted`, or `error:<message>`.
 #' @export
 coloc_business_logic <- function(hdat_use,
                                  exposure_snps,
@@ -141,6 +150,12 @@ coloc_business_logic <- function(hdat_use,
   dplyr::bind_rows(results)
 }
 
+# Pass rule for coloc.abf: a shared causal variant (H4) is more probable than
+# two distinct causal variants (H3), i.e. than confounding by LD.
+.coloc_abf_pass <- function(pp_h3, pp_h4) {
+  !is.na(pp_h3) & !is.na(pp_h4) & pp_h4 > pp_h3
+}
+
 .coloc_empty_result_tbl <- function() {
   tibble::tibble(
     locus_id        = character(),
@@ -149,10 +164,12 @@ coloc_business_logic <- function(hdat_use,
     end             = integer(),
     n_ivs_in_locus  = integer(),
     n_snps_used     = integer(),
+    pp_h3_abf       = double(),
     pp_h4_abf       = double(),
     pp_h4_susie_max = double(),
     method_passed   = character(),
-    coloc_dir       = character()
+    coloc_dir       = character(),
+    susie_status    = character()
   )
 }
 
@@ -272,8 +289,8 @@ coloc_business_logic <- function(hdat_use,
   ambig <- pal & !is.na(j$eaf_exp) & j$eaf_exp >= 0.42 & j$eaf_exp <= 0.58
   j <- j[!ambig, , drop = FALSE]
 
-  j <- j[is.finite(j$beta_exp) & is.finite(j$beta_out) &
-         j$se_exp > 0 & j$se_out > 0, , drop = FALSE]
+  j <- j[which(is.finite(j$beta_exp) & is.finite(j$beta_out) &
+               j$se_exp > 0 & j$se_out > 0), , drop = FALSE]
 
   j <- j[!duplicated(paste(j$chr, j$pos)), , drop = FALSE]
   j
@@ -312,6 +329,13 @@ coloc_business_logic <- function(hdat_use,
     return(NULL)
   }
 
+  s_out <- outcome_metadata$s
+  if (identical(outcome_metadata$beta_scale, "risk_difference") &&
+      length(s_out) == 1L && is.finite(s_out) && s_out > 0 && s_out < 1) {
+    harm$beta_out <- harm$beta_out / (s_out * (1 - s_out))
+    harm$se_out   <- harm$se_out   / (s_out * (1 - s_out))
+  }
+
   maf_exp <- pmin(harm$eaf_exp, 1 - harm$eaf_exp)
   maf_out <- pmin(harm$eaf_out, 1 - harm$eaf_out)
   maf_exp[is.na(maf_exp) | maf_exp <= 0] <- 0.05
@@ -333,14 +357,21 @@ coloc_business_logic <- function(hdat_use,
     coloc::coloc.abf(D1, D2, p1 = priors$p1, p2 = priors$p2, p12 = priors$p12),
     error = function(e) { logger::log_warn("coloc.abf failed at {locus_label}: {conditionMessage(e)}"); NULL }
   )
-  pp_h4_abf <- if (!is.null(abf_res) && !is.null(abf_res$summary))
-    suppressWarnings(as.numeric(abf_res$summary["PP.H4.abf"])) else NA_real_
+  pp_abf <- function(h) if (!is.null(abf_res) && !is.null(abf_res$summary))
+    suppressWarnings(as.numeric(abf_res$summary[h])) else NA_real_
+  pp_h3_abf <- pp_abf("PP.H3.abf")
+  pp_h4_abf <- pp_abf("PP.H4.abf")
 
   susie_res <- NULL
   pp_h4_susie_max <- NA_real_
+  susie_status <- "not_attempted"
   try_susie <- requireNamespace("susieR", quietly = TRUE) &&
                (susie_always || n_ivs_here >= 2)
-  if (try_susie) {
+  z_min <- min(max(abs(harm$beta_exp / harm$se_exp), na.rm = TRUE), max(abs(harm$beta_out / harm$se_out), na.rm = TRUE))
+  if (try_susie && z_min < 4) {
+    susie_status <- "weak_signal"
+  } else if (try_susie) {
+    susie_status <- "no_ld"
     ld_obj <- tryCatch(
       .coloc_locus_ld(harm, ancestry, cache_dir, verbose),
       error = function(e) { logger::log_warn("coloc LD failed at {locus_label}: {conditionMessage(e)}"); NULL }
@@ -363,15 +394,18 @@ coloc_business_logic <- function(hdat_use,
           dd <- list(beta = D$beta[sel], varbeta = D$varbeta[sel], MAF = D$MAF[sel],
                      N = D$N, type = D$type, snp = D$snp[sel],
                      position = D$position[sel], LD = ld_sub)
-          if (!is.null(D$s)) dd$s <- D$s
+          if (!is.null(D[["s"]])) dd$s <- D[["s"]]
           dd
         }
         D1s <- sub_d(D1); D2s <- sub_d(D2)
         set.seed(20260501L)
-        susie_res <- tryCatch(coloc::coloc.susie(D1s, D2s),
-                              error = function(e) { logger::log_warn("coloc.susie failed at {locus_label}: {conditionMessage(e)}"); NULL })
+        susie_status <- "no_cs"
+        susie_res <- tryCatch(coloc::coloc.susie(D1s, D2s, p1 = priors$p1, p2 = priors$p2, p12 = priors$p12,
+                                                 susie.args = list(repeat_until_convergence = FALSE)),
+                              error = function(e) { susie_status <<- paste0("error:", conditionMessage(e)); logger::log_warn("coloc.susie failed at {locus_label}: {conditionMessage(e)}"); NULL })
         if (!is.null(susie_res) && !is.null(susie_res$summary) && NROW(susie_res$summary) > 0) {
-          v <- suppressWarnings(as.numeric(susie_res$summary$PP.H4.abf))
+          susie_status <- "ok"
+          v <-suppressWarnings(as.numeric(susie_res$summary$PP.H4.abf))
           v <- v[is.finite(v)]
           if (length(v)) pp_h4_susie_max <- max(v)
         }
@@ -380,16 +414,18 @@ coloc_business_logic <- function(hdat_use,
       }
     }
   }
-
-  if (nzchar(locus_dir)) {
-    .coloc_save_locus_artefacts(locus_dir, locus_label, harm, ivs_here,
-                                D1, D2, abf_res, susie_res,
-                                exp_name = exp_name, out_name = out_name)
+  if (verbose && susie_status %in% c("weak_signal", "no_ld", "no_cs")) {
+    logger::log_info("coloc.susie at {locus_label}: {susie_status} (max |z| in weaker trait = {round(z_min, 2)})")
   }
 
-  method_passed <- if (!is.na(pp_h4_susie_max) && pp_h4_susie_max > 0.80) "susie"
-                   else if (!is.na(pp_h4_abf) && pp_h4_abf > 0.80) "abf"
-                   else "none"
+  if (nzchar(locus_dir)) {
+    tryCatch(.coloc_save_locus_artefacts(locus_dir, locus_label, harm, ivs_here,
+                                         D1, D2, abf_res, susie_res,
+                                         exp_name = exp_name, out_name = out_name),
+             error = function(e) logger::log_warn("coloc artefacts failed at {locus_label}: {conditionMessage(e)}"))
+  }
+
+  method_passed <- if (.coloc_abf_pass(pp_h3_abf, pp_h4_abf)) "abf" else "none"
 
   tibble::tibble(
     locus_id        = locus_label,
@@ -398,10 +434,12 @@ coloc_business_logic <- function(hdat_use,
     end             = as.integer(locus$end),
     n_ivs_in_locus  = as.integer(n_ivs_here),
     n_snps_used     = as.integer(nrow(harm)),
+    pp_h3_abf       = pp_h3_abf,
     pp_h4_abf       = pp_h4_abf,
     pp_h4_susie_max = pp_h4_susie_max,
     method_passed   = method_passed,
-    coloc_dir       = if (nzchar(locus_dir)) locus_dir else NA_character_
+    coloc_dir       = if (nzchar(locus_dir)) locus_dir else NA_character_,
+    susie_status    = susie_status
   )
 }
 
@@ -418,13 +456,10 @@ coloc_business_logic <- function(hdat_use,
     effect_allele.exposure = harm$ea_exp[has_rs],
     other_allele.exposure  = harm$oa_exp[has_rs]
   )
-  ld <- tryCatch(
-    compute_ld_matrix(exposure_snps = exp_for_ld, ancestry = ancestry,
-                      cache_dir = cache_dir, confirm = "no",
-                      force_refresh = FALSE, verbose = verbose,
-                      include_dropped = FALSE),
-    error = function(e) NULL
-  )
+  ld <- compute_ld_matrix(exposure_snps = exp_for_ld, ancestry = ancestry,
+                          cache_dir = cache_dir, confirm = "no",
+                          force_refresh = FALSE, verbose = verbose,
+                          include_dropped = FALSE)
   if (is.null(ld) || is.null(ld$matrix) || nrow(ld$matrix) == 0) return(NULL)
   used <- rownames(ld$matrix)
   canon_lookup <- paste0("chr", harm$chr[has_rs], "_", harm$pos[has_rs])

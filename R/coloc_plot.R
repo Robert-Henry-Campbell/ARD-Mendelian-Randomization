@@ -74,7 +74,9 @@ coloc_stacked_plot <- function(exp_tbl, out_tbl, ivs = character(), title = "") 
 #'   traits. Long values are wrapped at `wrap` characters across multiple
 #'   lines. NULL leaves the default `"trait 1"` / `"trait 2"`.
 #' @param wrap Integer. Wrap width in characters for trait labels.
-#' @param rule Sensitivity rule passed straight to `coloc::sensitivity()`.
+#' @param rule Sensitivity rule passed straight to `coloc::sensitivity()`. The
+#'   default is the package's coloc pass rule; p12 values that meet it are
+#'   shaded green.
 #' @param w_in,h_in Plot dimensions in inches.
 #' @param left_mar Substituted `par(mar)[2]` value (in lines) to give the
 #'   prior/posterior y-axis labels breathing room.
@@ -91,7 +93,7 @@ coloc_stacked_plot <- function(exp_tbl, out_tbl, ivs = character(), title = "") 
 #' @export
 coloc_plot_sensitivity <- function(abf_res, basepath,
                                    exp_label = NULL, out_label = NULL,
-                                   wrap = 30, rule = "H4 > 0.8",
+                                   wrap = 30, rule = "H4 > H3",
                                    w_in = 7.2, h_in = 5.4,
                                    left_mar = 4.4,
                                    xlab_p12 = "Shared causal SNP prior (p12)",
@@ -123,7 +125,7 @@ coloc_plot_sensitivity <- function(abf_res, basepath,
       if (startsWith(m, "trait 1") && !is.null(exp_t)) main <- exp_t
       else if (startsWith(m, "trait 2") && !is.null(out_t)) main <- out_t
     }
-    # Suppress coloc's "shaded region: H4 > 0.8" subtitle entirely; the rule
+    # Suppress coloc's "shaded region: <rule>" subtitle entirely; the rule
     # is already shown by the dashed vertical "results" line + the green
     # shading itself.
     if (!is.null(sub) && is.character(sub) && length(sub) >= 1L &&

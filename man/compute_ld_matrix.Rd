@@ -61,7 +61,7 @@ row/colnames), \code{snps_used}, \code{snps_dropped} (data frame of \verb{SNP, r
 Wraps PLINK 1.9/2.0 to compute the signed r LD matrix between the SNPs in
 \code{exposure_snps}, using the MRC-IEU 1000G reference panel for the
 superpopulation derived from \code{ancestry}. Results are cached on disk by
-(sorted SNPs + population + panel version), and optionally written as a
+(sorted SNPs with alleles + population + panel version), and optionally written as a
 CSV at \code{out_csv}. Sign is harmonised so that a positive entry corresponds
 to the exposure effect alleles being correlated in the reference panel.
 }

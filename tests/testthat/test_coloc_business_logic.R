@@ -92,7 +92,7 @@ test_that("harmonisation drops mismatched-allele SNPs", {
   expect_equal(nrow(harm), 0)
 })
 
-test_that("coloc_business_logic: shared causal variant yields PP.H4 > 0.80", {
+test_that("coloc_business_logic: shared causal variant passes (PP.H4 > PP.H3)", {
   exp_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 8, N = 100000L, seed = 1L)
   out_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 6, N = 50000L, seed = 1L)
   iv_snp <- exp_region$SNP[which.min(abs(exp_region$pos - 100000L))]
@@ -109,11 +109,11 @@ test_that("coloc_business_logic: shared causal variant yields PP.H4 > 0.80", {
     window_kb = 200L, plot_dir = "", cache_dir = cache_dir_test(), verbose = FALSE
   )
   expect_equal(nrow(res), 1)
-  expect_gt(res$pp_h4_abf[1], 0.80)
+  expect_gt(res$pp_h4_abf[1], res$pp_h3_abf[1])
   expect_equal(res$method_passed[1], "abf")
 })
 
-test_that("coloc_business_logic: no shared signal yields low PP.H4", {
+test_that("coloc_business_logic: distinct causal variants fail (PP.H3 > PP.H4)", {
   exp_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 8, N = 100000L, seed = 2L)
   out_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L,  30000L, 8, N =  50000L, seed = 3L)
   iv_snp <- exp_region$SNP[which.min(abs(exp_region$pos - 100000L))]
@@ -130,11 +130,11 @@ test_that("coloc_business_logic: no shared signal yields low PP.H4", {
     window_kb = 200L, plot_dir = "", cache_dir = cache_dir_test(), verbose = FALSE
   )
   expect_equal(nrow(res), 1)
-  expect_lt(res$pp_h4_abf[1], 0.80)
+  expect_lt(res$pp_h4_abf[1], res$pp_h3_abf[1])
   expect_equal(res$method_passed[1], "none")
 })
 
-test_that("coloc_business_logic: aggregation rule passes if ANY locus PP.H4 > 0.80", {
+test_that("coloc_business_logic: aggregation rule passes if ANY locus PP.H4 > PP.H3", {
   shared_exp <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 8, seed = 4L)
   shared_out <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 6, seed = 4L)
   null_exp   <- make_coloc_synthetic_region(2L, 1L, 200000L, 60L, 100000L, 8, seed = 5L)
@@ -158,8 +158,64 @@ test_that("coloc_business_logic: aggregation rule passes if ANY locus PP.H4 > 0.
     window_kb = 200L, plot_dir = "", cache_dir = cache_dir_test(), verbose = FALSE
   )
   expect_equal(nrow(res), 2)
-  expect_true(any(res$pp_h4_abf > 0.80))
-  expect_true(any(res$pp_h4_abf < 0.80))
+  expect_true(any(res$pp_h4_abf > res$pp_h3_abf))
+  expect_true(any(res$pp_h4_abf < res$pp_h3_abf))
+  expect_setequal(res$method_passed, c("abf", "none"))
+})
+
+test_that("coloc pass rule: PP.H4 > PP.H3, with no floor on PP.H4", {
+  pass <- ardmr:::.coloc_abf_pass
+  expect_true(pass(pp_h3 = 0.19, pp_h4 = 0.31))
+  expect_false(pass(pp_h3 = 0.23, pp_h4 = 0.18))
+  expect_false(pass(pp_h3 = 0.40, pp_h4 = 0.40))
+  expect_equal(pass(c(NA, 0.1, 0.1), c(0.9, NA, 0.9)), c(FALSE, FALSE, TRUE))
+})
+
+test_that("coloc_business_logic: a weak outcome signal passes when PP.H4 > PP.H3 although PP.H1 is largest", {
+  exp_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 8,   N = 100000L, seed = 1L)
+  out_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 2.5, N =  50000L, seed = 1L)
+  iv <- which.min(abs(exp_region$pos - 100000L))
+  res <- coloc_business_logic(
+    hdat_use = make_coloc_synthetic_iv_hdat(exp_region$SNP[iv], 1L, exp_region$pos[iv], 0.08, 0.01, 0.025, 0.01),
+    exposure_snps = make_coloc_synthetic_exposure_snps(exp_region$SNP[iv], 1L, exp_region$pos[iv]),
+    exposure_region_fetcher = function(chr, start, end) exp_region,
+    exposure_metadata = QUANT_META(100000L),
+    ancestry = "EUR",
+    outcome_region_fetcher = function(chr, start, end) out_region,
+    outcome_metadata = QUANT_META(50000L),
+    window_kb = 200L, plot_dir = "", cache_dir = cache_dir_test(), verbose = FALSE
+  )
+  expect_lt(res$pp_h4_abf[1], 0.5)
+  expect_gt(1 - res$pp_h3_abf[1] - res$pp_h4_abf[1], 0.5)
+  expect_gt(res$pp_h4_abf[1], res$pp_h3_abf[1])
+  expect_equal(res$method_passed[1], "abf")
+})
+
+test_that("coloc_business_logic: risk differences are converted to log odds ratios", {
+  s <- 0.002
+  exp_region <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 8, N = 100000L, seed = 1L)
+  log_or     <- make_coloc_synthetic_region(1L, 1L, 200000L, 60L, 100000L, 4, N = 190000L, seed = 1L)
+  risk_diff  <- log_or
+  risk_diff$beta <- log_or$beta * s * (1 - s)
+  risk_diff$se   <- log_or$se   * s * (1 - s)
+  iv <- which.min(abs(exp_region$pos - 100000L))
+  cc <- list(N = 190000L, type = "cc", ncase = 190000 * s, ncontrol = 190000 * (1 - s), s = s)
+  run <- function(out_region, meta) coloc_business_logic(
+    hdat_use = make_coloc_synthetic_iv_hdat(exp_region$SNP[iv], 1L, exp_region$pos[iv], 0.08, 0.01, 0.04, 0.01),
+    exposure_snps = make_coloc_synthetic_exposure_snps(exp_region$SNP[iv], 1L, exp_region$pos[iv]),
+    exposure_region_fetcher = function(chr, start, end) exp_region,
+    exposure_metadata = QUANT_META(100000L),
+    ancestry = "EUR",
+    outcome_region_fetcher = function(chr, start, end) out_region,
+    outcome_metadata = meta,
+    window_kb = 200L, plot_dir = "", cache_dir = cache_dir_test(), verbose = FALSE
+  )
+  ref   <- run(log_or, cc)
+  fixed <- run(risk_diff, c(cc, beta_scale = "risk_difference"))
+  raw   <- run(risk_diff, cc)
+  expect_equal(fixed$pp_h4_abf, ref$pp_h4_abf, tolerance = 1e-8)
+  expect_equal(fixed$pp_h3_abf, ref$pp_h3_abf, tolerance = 1e-8)
+  expect_lt(raw$pp_h4_abf, 0.1 * ref$pp_h4_abf)
 })
 
 test_that("coloc_business_logic: empty IV positions returns empty tibble", {
@@ -403,7 +459,7 @@ test_that("coloc gating: non-significant outcomes skipped, first analysed outcom
       tibble::tibble(
         locus_id = "chr1_x", chr = "1", start = 1L, end = 1L,
         n_ivs_in_locus = 1L, n_snps_used = 5L,
-        pp_h4_abf = 0.5, pp_h4_susie_max = NA_real_,
+        pp_h3_abf = 0.5, pp_h4_abf = 0.5, pp_h4_susie_max = NA_real_,
         method_passed = "none", coloc_dir = NA_character_
       )
     }
@@ -428,6 +484,8 @@ test_that("coloc gating: non-significant outcomes skipped, first analysed outcom
   expect_equal(call_log[1], "OutNullA")
   # Smoke-test outcome has coloc-tbl populated; later outcomes do not.
   expect_false(is.na(out$MR_df$results_coloc_max_PPH4[1]))
+  expect_equal(out$MR_df$results_coloc_PPH3, c(0.5, NA, NA))
+  expect_equal(out$MR_df$results_coloc_n_loci_pass[1], 0L)
   expect_true(is.na(out$MR_df$results_coloc_max_PPH4[2]))
   expect_true(is.na(out$MR_df$results_coloc_max_PPH4[3]))
 })
@@ -458,7 +516,7 @@ test_that("coloc gating: nominally significant outcomes also trigger coloc", {
       tibble::tibble(
         locus_id = "chr1_x", chr = "1", start = 1L, end = 1L,
         n_ivs_in_locus = 1L, n_snps_used = 5L,
-        pp_h4_abf = 0.5, pp_h4_susie_max = NA_real_,
+        pp_h3_abf = 0.5, pp_h4_abf = 0.5, pp_h4_susie_max = NA_real_,
         method_passed = "none", coloc_dir = NA_character_
       )
     }
