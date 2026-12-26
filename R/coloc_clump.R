@@ -100,7 +100,7 @@ clump_sumstats_to_ivs <- function(vcf_path, ancestry,
   # SI > Rsq > R2 > INFO > info. SI/Rsq/R2 take priority because in
   # real GWAS-VCF output, `INFO` is typically the raw `;`-separated VCF
   # INFO blob (not a numeric quality score) -- preferring it would
-  # silently coerce to NA and skip the filter (Job 4 fix).
+  # silently coerce to NA and skip the filter.
   info_candidates <- c("SI", "Rsq", "R2", "INFO", "info")
   matched_info <- info_candidates[info_candidates %in% names(hits)]
   if (length(matched_info)) {

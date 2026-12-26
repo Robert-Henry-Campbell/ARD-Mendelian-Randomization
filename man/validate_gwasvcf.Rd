@@ -6,6 +6,15 @@
 \usage{
 validate_gwasvcf(vcf_path, genome_build = "GRCh37")
 }
+\arguments{
+\item{vcf_path}{Path to a bgzipped, tabix-indexed GWAS-VCF (MRC-IEU format).}
+
+\item{genome_build}{Genome build of the file. Only \code{"GRCh37"} is supported.}
+}
+\value{
+\code{TRUE}, invisibly. Errors if a check fails.
+}
 \description{
-Validate a GWAS-VCF for use as the coloc exposure source.
+Checks that the file and its tabix index exist and that the header
+declares the \code{ES} and \code{SE} FORMAT fields.
 }

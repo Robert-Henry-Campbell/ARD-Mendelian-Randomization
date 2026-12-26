@@ -20,9 +20,11 @@ panukb_snp_grabber(
 
 \item{ancestry}{character (AFR, AMR, CSA, EAS, EUR, MID)}
 
-\item{cache_dir}{(unused here; kept for parity)}
+\item{cache_dir}{cache root; tabix indices and per-outcome SNP results are cached under it}
 
 \item{verbose}{logical}
+
+\item{force_refresh}{logical; if \code{TRUE}, delete cached outcome SNP files and fetch them again}
 }
 \value{
 MR_df with a new list-column \code{outcome_snps} (TwoSampleMR-formatted)

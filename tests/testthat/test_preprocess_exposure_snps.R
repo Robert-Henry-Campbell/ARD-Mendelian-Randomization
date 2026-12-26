@@ -12,8 +12,7 @@
 mk_skip_opts <- function(...) {
   # keep.null = TRUE so callers passing `maf_min = NULL` (or any other
   # NULL) actually override the default rather than being silently
-  # dropped. Matches the behavior of .resolve_clump_opts() (Job 4
-  # follow-up).
+  # dropped. Matches the behavior of .resolve_clump_opts().
   utils::modifyList(
     list(
       already_p_filtered = TRUE,
@@ -316,7 +315,7 @@ test_that("palindromic: drop_palindromic = FALSE keeps all rows; no palindromic 
     snps, clump_opts = mk_skip_opts(drop_palindromic = FALSE),
     ancestry = "EUR", verbose = FALSE
   )
-  expect_false("palindromic" %in% names(res$snps))  # column NOT added (Job 4 / B4)
+  expect_false("palindromic" %in% names(res$snps))  # column NOT added
   expect_equal(nrow(res$snps), 2L)
   step <- get_step(res, "palindromic")
   expect_false(step$dropped)
@@ -560,8 +559,7 @@ test_that("INFO priority: SI wins over INFO when both present (VCF correctness)"
   # In real GWAS-VCF, the `INFO` column is typically the raw VCF
   # INFO blob (e.g. "AC=10;AF=0.5") while `SI` is the parsed numeric
   # imputation-quality FORMAT field. We must prefer SI to avoid
-  # silently coercing the blob to NA and skipping the filter (Job 4
-  # corrects the column priority).
+  # silently coercing the blob to NA and skipping the filter.
   snps <- make_synthetic_exposure_snps(n = 2L, SNP = c("rs1","rs2"))
   snps$SI   <- c(0.30, 0.95)              # numeric quality score
   snps$INFO <- c("AC=10;AF=0.5",          # raw VCF INFO blob
@@ -615,7 +613,7 @@ test_that("INFO: NA value + info_min set -> row KEPT", {
 
 # ---- order regression ------------------------------------------------------
 
-test_that("order regression: indel runs BEFORE clump (Job 4 locked order)", {
+test_that("order regression: indel runs BEFORE clump (locked order)", {
   # rs1 is an indel; rs2, rs3 are SNVs. With the new locked order
   # (indel -> clump), the indel is dropped BEFORE clumping, so the
   # clump step's n_in is 2 (not 3). Under the old order (clump -> indel)
@@ -737,7 +735,7 @@ test_that("manifest schema: 8 step records, each has step+n_in+n_out", {
     ancestry = "EUR", verbose = FALSE
   )
   expect_length(res$steps, 8L)
-  # Job 4 locked order: p -> rsid -> indel -> MAF -> INFO ->
+  # Locked order: p -> rsid -> indel -> MAF -> INFO ->
   # palindromic -> clump -> F-stat. Data-quality filters precede
   # clumping so a clump-elected lead SNP that fails one of them
   # doesn't cost the locus.

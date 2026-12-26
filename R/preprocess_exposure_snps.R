@@ -3,59 +3,6 @@
 # snps_vcf, vcf_only, ieugwasr, snps_id). Called by .resolve_coloc_source()
 # and (transitively) by clump_sumstats_to_ivs().
 
-#' Apply the unified exposure-SNP preprocessing pipeline.
-#'
-#' Steps, in order (locked):
-#'   1. p-value filter        (default single rung c(5e-8); ladder opt-in;
-#'                             skipped if `already_p_filtered = TRUE`)
-#'   2. rsid validate + dedupe
-#'   3. drop indels           (default ON)
-#'   4. MAF filter            (default ON at `maf_min = 0.01`; pass
-#'                             `maf_min = NULL` to disable; auto-skipped
-#'                             when `eaf.exposure` is absent;
-#'                             `pmin(eaf, 1-eaf)`)
-#'   5. INFO filter           (default OFF; if `info_min` set AND an INFO
-#'                             column is present; auto-detects
-#'                             `SI`/`Rsq`/`R2`/`INFO`/`info`)
-#'   6. palindromic drop      (default OFF; EAF-aware -- only ambiguous
-#'                             palindromes (eaf in [0.42, 0.58]) dropped)
-#'   7. LD clumping           (always local against the ancestry-aware
-#'                             1kg.v3 panel; skipped if
-#'                             `already_clumped = TRUE`)
-#'   8. F-statistic           (>= `f_threshold`; runs after clumping
-#'                             because it's per-SNP and won't cause
-#'                             locus loss)
-#'
-#' Data-quality filters (3-6) run BEFORE clumping so the clump step
-#' picks lead SNPs from a clean universe. F-stat runs AFTER clumping
-#' because it's a per-SNP property (no locus loss).
-#'
-#' Returns a list with the filtered tibble, per-step accounting, and the
-#' merged `clump_opts`. A 0-row return is normal when filters strip
-#' everything; the function never errors on empty output (caller decides).
-#'
-#' @param snps_tbl A TwoSampleMR-shaped tibble (must contain `SNP`).
-#' @param clump_opts Named list overriding the defaults documented at
-#'   `?run_phenome_mr` (`p_backoff`, `r2`, `kb`, `f_threshold`, `maf_min`,
-#'   `info_min`, `drop_indels`, `drop_palindromic`, `already_clumped`,
-#'   `already_p_filtered`, `preprocess`). For backward compat,
-#'   `p_threshold` is accepted and translated to `p_backoff =
-#'   c(p_threshold)` with a deprecation warning.
-#' @param ancestry Ancestry code, e.g. "EUR".
-#' @param cache_dir Cache root; LD reference is read from
-#'   `<cache_dir>/ld_reference`.
-#' @param confirm One of `"ask"`, `"yes"`, `"no"` -- passed to
-#'   [ld_reference_checker()] when the LD panel must be installed for
-#'   clumping. `"no"` aborts cleanly if the panel is missing (no silent
-#'   download).
-#' @param verbose Logical; per-step counts logged when TRUE.
-#' @return A list:
-#'   * `snps`: filtered tibble (TwoSampleMR shape; may be 0-row).
-#'   * `steps`: list of per-step accounting records (each has `step`,
-#'     `n_in`, `n_out`, plus step-specific extras like `value`,
-#'     `skipped_reason`).
-#'   * `resolved_opts`: the merged `defaults <- modifyList(...) -> co`.
-#' @keywords internal
 #' Canonical defaults for the preprocess pipeline.
 #'
 #' Single source of truth shared by [preprocess_exposure_snps()] and
@@ -152,6 +99,59 @@
   utils::modifyList(.preprocess_defaults(), clump_opts, keep.null = TRUE)
 }
 
+#' Apply the unified exposure-SNP preprocessing pipeline.
+#'
+#' Steps, in order (locked):
+#'   1. p-value filter        (default single rung c(5e-8); ladder opt-in;
+#'                             skipped if `already_p_filtered = TRUE`)
+#'   2. rsid validate + dedupe
+#'   3. drop indels           (default ON)
+#'   4. MAF filter            (default ON at `maf_min = 0.01`; pass
+#'                             `maf_min = NULL` to disable; auto-skipped
+#'                             when `eaf.exposure` is absent;
+#'                             `pmin(eaf, 1-eaf)`)
+#'   5. INFO filter           (default OFF; if `info_min` set AND an INFO
+#'                             column is present; auto-detects
+#'                             `SI`/`Rsq`/`R2`/`INFO`/`info`)
+#'   6. palindromic drop      (default OFF; EAF-aware -- only ambiguous
+#'                             palindromes (`eaf in [0.42, 0.58]`) dropped)
+#'   7. LD clumping           (always local against the ancestry-aware
+#'                             1kg.v3 panel; skipped if
+#'                             `already_clumped = TRUE`)
+#'   8. F-statistic           (>= `f_threshold`; runs after clumping
+#'                             because it's per-SNP and won't cause
+#'                             locus loss)
+#'
+#' Data-quality filters (3-6) run BEFORE clumping so the clump step
+#' picks lead SNPs from a clean universe. F-stat runs AFTER clumping
+#' because it's a per-SNP property (no locus loss).
+#'
+#' Returns a list with the filtered tibble, per-step accounting, and the
+#' merged `clump_opts`. A 0-row return is normal when filters strip
+#' everything; the function never errors on empty output (caller decides).
+#'
+#' @param snps_tbl A TwoSampleMR-shaped tibble (must contain `SNP`).
+#' @param clump_opts Named list overriding the defaults documented at
+#'   `?run_phenome_mr` (`p_backoff`, `r2`, `kb`, `f_threshold`, `maf_min`,
+#'   `info_min`, `drop_indels`, `drop_palindromic`, `already_clumped`,
+#'   `already_p_filtered`, `preprocess`). For backward compat,
+#'   `p_threshold` is accepted and translated to `p_backoff =
+#'   c(p_threshold)` with a deprecation warning.
+#' @param ancestry Ancestry code, e.g. "EUR".
+#' @param cache_dir Cache root; LD reference is read from
+#'   `<cache_dir>/ld_reference`.
+#' @param confirm One of `"ask"`, `"yes"`, `"no"` -- passed to
+#'   [ld_reference_checker()] when the LD panel must be installed for
+#'   clumping. `"no"` aborts cleanly if the panel is missing (no silent
+#'   download).
+#' @param verbose Logical; per-step counts logged when TRUE.
+#' @return A list:
+#'   * `snps`: filtered tibble (TwoSampleMR shape; may be 0-row).
+#'   * `steps`: list of per-step accounting records (each has `step`,
+#'     `n_in`, `n_out`, plus step-specific extras like `value`,
+#'     `skipped_reason`).
+#'   * `resolved_opts`: the merged `defaults <- modifyList(...) -> co`.
+#' @keywords internal
 preprocess_exposure_snps <- function(snps_tbl,
                                      clump_opts = list(),
                                      ancestry,

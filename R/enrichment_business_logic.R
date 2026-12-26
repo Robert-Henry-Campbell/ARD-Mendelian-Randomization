@@ -40,12 +40,6 @@
 #' @importFrom stats sd p.adjust
 NULL
 
-suppressPackageStartupMessages({
-  library(dplyr)
-  library(tibble)
-  library(rlang)
-})
-
 # ---------- internal helpers ----------
 
 # @keywords internal

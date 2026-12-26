@@ -57,7 +57,7 @@
   co <- .resolve_clump_opts(clump_opts)
 
   # Clumping always runs locally against the ancestry-aware 1kg.v3
-  # panel (Job 4). The previous prefer_server_clump branch was removed
+  # panel. The previous prefer_server_clump branch was removed
   # because OpenGWAS's server-side clumping uses its default (EUR) LD
   # panel regardless of the requested ancestry.
 
@@ -130,7 +130,7 @@
   }
 
   # Mode: vcf_only
-  # clump_sumstats_to_ivs (Job 2b refactor) now delegates to
+  # clump_sumstats_to_ivs delegates to
   # preprocess_exposure_snps internally. Pass the resolved clump_opts so
   # the unified pipeline (with the same defaults this resolver uses) runs
   # against the VCF-derived IVs. The vcf_only branch does NOT layer an

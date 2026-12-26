@@ -150,8 +150,6 @@ outcome phenotype list to the first N rows immediately after
 \code{\link[=Outcome_setup]{Outcome_setup()}}. Intended for fast end-to-end integration tests; the
 resulting multiple-testing thresholds, p-values, and enrichment p-values
 are NOT scientifically valid. Default \code{NULL} (no truncation).}
-
-\item{Neale_GWAS_dir}{Optional path to Neale sumstats; created if missing.}
 }
 \value{
 A list: \code{MR_df}, \code{results_df}, \code{manhattan} (ggplot),

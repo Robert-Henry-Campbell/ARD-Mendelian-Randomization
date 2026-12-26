@@ -41,10 +41,10 @@
 # a few minutes. With Neale ON expect many hours and ~500 GB on disk.
 # -----------------------------------------------------------------------------
 
-#setwd("/mnt/sdg/robert/ardmr/ARD-Mendelian-Randomization")          # path to package source
+#setwd("PATH/TO/ardmr")          # path to package source
 devtools::load_all()
 
-Sys.setenv(ARDMR_CACHE_DIR = "/mnt/sdg/robert/ardmr/ardmr_cache")     # tens-of-GB scratch dir
+Sys.setenv(ARDMR_CACHE_DIR = "PATH/TO/CACHE")     # tens-of-GB scratch dir
 
 # ---- toggles ----------------------------------------------------------------
 download_neale_sumstats     <- TRUE      # ~500 GB, many hours

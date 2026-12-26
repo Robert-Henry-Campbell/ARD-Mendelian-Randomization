@@ -6,6 +6,16 @@
 \usage{
 read_gwasvcf_metadata(vcf_path, genome_build = "GRCh37")
 }
+\arguments{
+\item{vcf_path}{Path to a bgzipped, tabix-indexed GWAS-VCF (MRC-IEU format).}
+
+\item{genome_build}{Genome build of the file. Only \code{"GRCh37"} is supported.}
+}
+\value{
+List with elements \code{N}, \code{type} (\code{"cc"} or \code{"quant"}), \code{ncase},
+\code{ncontrol} and \code{s} (case fraction).
+}
 \description{
-Read aggregate metadata (N, ncase, type) from a GWAS-VCF.
+Takes the median sample size (\code{SS}) and case count (\code{NC}) over the first
+200 records of the first autosome that has data.
 }

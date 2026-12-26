@@ -24,6 +24,8 @@
 #' @param kb Clumping window in kb (default 10000)
 #' @param f_threshold Per-variant F-stat minimum (default 10)
 #' @param force_refresh If TRUE, force ard_compare() to refresh cached results
+#' @param sensitivity_pass_min Minimum number of sensitivity checks an outcome
+#'   must pass to count as QC-approved; passed to [ard_compare()] (default 6).
 #' @param n_pheno_limit Optional positive integer passed through to
 #'   [run_phenome_mr()]. If supplied, truncates the outcome phenotype list to
 #'   the first N rows for fast end-to-end integration tests. Default `NULL`
@@ -381,7 +383,7 @@ run_ieugwasr_ard_compare <- function(
         matched_pattern_vec[idx] <- first_match
         remove_vec[idx] <- TRUE
         message(sprintf(
-          "[PheWAS][%s|%s] Forbidden trait match (%s) detected for %s — marked for removal.",
+          "[PheWAS][%s|%s] Forbidden trait match (%s) detected for %s \u{2014} marked for removal.",
           exposure_label, ieu_id, first_match, snp
         ))
       } else {
@@ -535,7 +537,7 @@ run_ieugwasr_ard_compare <- function(
         matched_pattern_vec[idx] <- first_match
         remove_vec[idx] <- TRUE
         message(sprintf(
-          "[PhenoScanner][%s|%s] Forbidden trait match (%s) detected for %s — marked for removal.",
+          "[PhenoScanner][%s|%s] Forbidden trait match (%s) detected for %s \u{2014} marked for removal.",
           exposure_label, ieu_id, first_match, snp
         ))
       } else if (identical(status, "no_hits") || !nrow(tbl)) {
@@ -849,11 +851,11 @@ run_ieugwasr_ard_compare <- function(
   # backoff ladder by passing `p_backoff = c(5e-8, 5e-7, 5e-6)` (or
   # whatever rungs they want) to run_ieugwasr_ard_compare. This matches
   # the discipline-standard "don't silently relax genome-wide
-  # significance" default (Job 4).
+  # significance" default.
   p_backoff <- if (is.null(p_backoff)) c(p_threshold) else as.numeric(p_backoff)
 
   # Instrument extraction with ancestry-aware LOCAL clumping.
-  # Job 4 refactor: fetch unclumped via extract_instruments(clump = FALSE)
+  # Fetch unclumped via extract_instruments(clump = FALSE)
   # (or safe_tophits as fallback), then route through the unified
   # preprocess_exposure_snps for local clumping + indel/MAF/INFO/
   # palindromic/F-stat filters. The previous server-clumped path used
@@ -999,7 +1001,7 @@ run_ieugwasr_ard_compare <- function(
   }
 
   # ---- build per-row instrument tables + collect meta ----
-  message("Fetching & preparing instruments…")
+  message("Fetching & preparing instruments\u{2026}")
   extraction_meta <- list()  # one entry per attempted row
   phewas_summaries <- list()
   phenoscanner_summaries <- list()
@@ -1340,7 +1342,7 @@ run_ieugwasr_ard_compare <- function(
           snpforestplot               = TRUE,
           leaveoneoutplot             = TRUE,
           # SNPs reaching ard_compare have already been LOCALLY clumped
-          # (Job 4) and walked through the p-value ladder by
+          # and walked through the p-value ladder by
           # get_instruments(); tell the unified preprocessor not to
           # repeat that work. We still thread `p_backoff` so the cache
           # key downstream reflects the ladder we used.

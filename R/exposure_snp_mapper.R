@@ -34,7 +34,7 @@ exposure_snp_mapper <- function(exposure_snps, sex, cache_dir = ardmr_cache_dir(
 
     # Estimate memory: rule of thumb ~3x file size in RAM for fread
     mani_size <- file.info(mani_path)$size
-    need_ram  <- max(2.5 * 1024^3, mani_size * 3)  # at least 2.5 GB or 3× file size
+    need_ram  <- max(2.5 * 1024^3, mani_size * 3)  # at least 2.5 GB or 3x file size
 
     # Try to query available system RAM (optional; skip if ps not present)
     free_ram <- NA_real_
@@ -52,7 +52,7 @@ exposure_snp_mapper <- function(exposure_snps, sex, cache_dir = ardmr_cache_dir(
       ))
     } else {
       message(sprintf(
-        "Loading variant manifest (%s). File size ~%.2f GB. Expect a wait (minutes)…",
+        "Loading variant manifest (%s). File size ~%.2f GB. Expect a wait (minutes)\u{2026}",
         catalog, mani_size/1024^3
       ))
     }
@@ -149,7 +149,7 @@ exposure_snp_mapper <- function(exposure_snps, sex, cache_dir = ardmr_cache_dir(
       ))
     } else {
       message(sprintf(
-        "Loading variant manifest (%s). File size ~%.2f GB. Expect a wait (minutes)…",
+        "Loading variant manifest (%s). File size ~%.2f GB. Expect a wait (minutes)\u{2026}",
         catalog, mani_size/1024^3
       ))
     }
@@ -224,7 +224,7 @@ exposure_snp_mapper <- function(exposure_snps, sex, cache_dir = ardmr_cache_dir(
           dplyr::group_by(rsid) |>
           dplyr::summarise(
             n = dplyr::n(),
-            any_match = any(!is.na(ea) & "alt" %in% names(cur_data()) & toupper(alt) == ea),
+            any_match = any(!is.na(ea) & "alt" %in% names(dplyr::cur_data()) & toupper(alt) == ea),
             .groups = "drop"
           ) |>
           dplyr::filter(n > 1 & any_match) |>

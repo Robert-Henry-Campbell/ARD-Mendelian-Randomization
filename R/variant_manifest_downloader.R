@@ -50,7 +50,7 @@ Variant_manifest_downloader <- function(
   }
 
   message(sprintf(
-    "[%s] Downloading variant manifest to %s\n  URL: %s\n  This is a large file; please expect a 5–25 min wait.",
+    "[%s] Downloading variant manifest to %s\n  URL: %s\n  This is a large file; please expect a 5\u{2013}25 min wait.",
     catalog, dest, src_url
   ))
 

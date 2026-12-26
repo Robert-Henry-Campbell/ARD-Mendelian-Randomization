@@ -1,13 +1,13 @@
-#R/run_phenome.MR
-#' Run phenome-wide MR across phenotypes (orchestrator)
+#' Regenerate summary plots from a previous phenome-wide MR run
 #'
-#' Builds the outcome plan, maps exposure SNPs, fetches outcome SNP rows,
-#' runs MR + sensitivity/QC, and returns results + plots. Phenotypes flagged by
-#' `ARD_selected` denote age-related diseases.
+#' Rebuilds the summary plots, enrichment analyses and beta analyses from the
+#' output of [run_phenome_mr()], without downloading data or re-running MR.
+#' Phenotypes flagged by `ARD_selected` denote age-related diseases.
 #'
+#' @param run_output List returned by [run_phenome_mr()]; its `MR_df` and
+#'   `results_df` elements are used.
 #' @param exposure Character (mandatory) label for the exposure; used for
 #'   naming output directories and plot titles.
-#'   rsid, beta, se, effect_allele, other_allele, eaf, etc.).
 #' @param exposure_units Character (mandatory) description of the exposure
 #'   units for β-scale plots.
 #' @param ancestry Character (mandatory), e.g. "EUR".
@@ -16,7 +16,6 @@
 #' @param sensitivity_pass_min Integer threshold to pass QC (default 6).
 #' @param Multiple_testing_correction "BH" or "bonferroni" (default "BH").
 #' @param scatterplot,snpforestplot,leaveoneoutplot Logical; produce per-outcome diagnostics.
-#' @param Neale_GWAS_dir Optional path to Neale sumstats; created if missing.
 #' @param cache_dir Cache directory for temporary files (default:
 #'   [ardmr_cache_dir()]).
 #' @param logfile Optional path to log file. Defaults to a timestamped file in
@@ -266,7 +265,7 @@ run_phenome_mr_plotting_only <- function(
   }
 
 
-  logger::log_info("5) Build summary plots…")
+  logger::log_info("5) Build summary plots\u{2026}")
 
   # ---- 5A. MANHATTAN: BH vs Bonf × (all vs ARD-only) ----
   results_ard_only <- if ("ARD_selected" %in% names(results_df)) {
@@ -410,7 +409,7 @@ run_phenome_mr_plotting_only <- function(
   )
 
   # ---- 6) Signed enrichment analyses ----
-  logger::log_info("6) Enrichment analyses…")
+  logger::log_info("6) Enrichment analyses\u{2026}")
   enrich_try <- tryCatch(
     run_enrichment(
       results_df,
@@ -469,7 +468,7 @@ run_phenome_mr_plotting_only <- function(
 
   enrich <- enrich_try
 
-  logger::log_info("6A) Enrichment violin plots…")
+  logger::log_info("6A) Enrichment violin plots\u{2026}")
   cause_levels  <- c("cause_level_1","cause_level_2","cause_level_3")
   compare_mode  <- "cause_vs_rest_all"
 
@@ -577,7 +576,7 @@ run_phenome_mr_plotting_only <- function(
   # }
 
   # ---- 6D) β-scale IVW means ("beta" analysis) ----
-  logger::log_info("6D) Beta analysis (IVW mean MR β)…")
+  logger::log_info("6D) Beta analysis (IVW mean MR \u{03b2})\u{2026}")
 
   beta_tables <- list()
   beta_plots  <- list()

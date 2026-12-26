@@ -47,7 +47,7 @@ coloc_stacked_plot <- function(exp_tbl, out_tbl, ivs = character(), title = "") 
   ggplot2::ggsave(paste0(basepath, ".png"), plot,
                   width = w_mm, height = h_mm, units = "mm", dpi = dpi, type = "cairo")
   ggplot2::ggsave(paste0(basepath, ".pdf"), plot,
-                  width = w_mm, height = h_mm, units = "mm", device = cairo_pdf)
+                  width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf)
 }
 
 #' Render coloc::sensitivity() with proper trait names and wider margins

@@ -30,7 +30,11 @@ SES_prot, SES_risk, q_prot, q_risk, n_pos, n_neg, n_total, exposure.}
 
 \item{y_lab}{Y axis label (default "Cause").}
 
-\item{ring_q}{FDR threshold for red ring highlight (default 0.05).}
+\item{Multiple_testing_correction}{\code{"bonferroni"} (default) draws two-sided
+Bonferroni cut-offs on the SES z-score axis; \code{"BH"} rings points whose
+BH q-value is below \code{alpha}.}
+
+\item{alpha}{Significance level (default 0.05).}
 }
 \value{
 A ggplot object.

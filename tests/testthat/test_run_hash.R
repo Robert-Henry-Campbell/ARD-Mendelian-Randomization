@@ -1,7 +1,7 @@
 # tests/testthat/test_run_hash.R
 # Verifies run_phenome_mr writes outputs into a per-run hash subfolder,
 # emits run_manifest.json with the new clump_opts_resolved /
-# preprocessing_steps fields (Job 2c), and errors helpfully when
+# preprocessing_steps fields, and errors helpfully when
 # preprocessing strips every IV. Heavy stages are mocked inline so the
 # test stays offline.
 
@@ -34,7 +34,7 @@ mk_args <- function() list(
 .default_preprocess_stub <- function(snps_tbl, clump_opts = list(),
                                      ancestry, cache_dir, confirm = "ask",
                                      verbose = TRUE) {
-  # Job 4 locked order: p -> rsid -> indel -> MAF -> INFO -> palindromic
+  # Locked order: p -> rsid -> indel -> MAF -> INFO -> palindromic
   # -> clump -> F-stat. The default stub passes everything through.
   list(
     snps          = tibble::as_tibble(snps_tbl),
@@ -140,7 +140,7 @@ test_that("changing exposure IVs -> different run_hash", {
   expect_false(identical(read_runhash(c1), read_runhash(c2)))
 })
 
-# ---- new manifest fields (Job 2c) ----------------------------------------
+# ---- new manifest fields ----------------------------------------
 
 test_that("manifest includes clump_opts_resolved as a superset of user clump_opts", {
   args <- mk_args(); args$clump_opts <- list(maf_min = 0.05)
@@ -153,7 +153,7 @@ test_that("manifest includes clump_opts_resolved as a superset of user clump_opt
   expect_equal(m$clump_opts_resolved$r2, 0.001)
   expect_equal(m$clump_opts_resolved$kb, 10000L)
   expect_equal(m$clump_opts_resolved$f_threshold, 10)
-  expect_equal(unlist(m$clump_opts_resolved$p_backoff), c(5e-8))   # Job 4 default
+  expect_equal(unlist(m$clump_opts_resolved$p_backoff), c(5e-8))   # default
   expect_true(isTRUE(m$clump_opts_resolved$drop_indels))
   expect_false(isTRUE(m$clump_opts_resolved$drop_palindromic))
   expect_true(isTRUE(m$clump_opts_resolved$preprocess))
@@ -251,8 +251,8 @@ test_that("preprocessing that drops a SNP changes iv_hash (post-preprocess)", {
 
 # ---- 0-IV preprocessing failure ------------------------------------------
 
-# Job 4 changed 0-IV from a fatal stop() to a logger::log_warn() +
-# early return. The capture helper below collects logger output for
+# 0-IV preprocessing gives a logger::log_warn() + early return, not a
+# fatal stop(). The capture helper below collects logger output for
 # warning-text assertions; the function still returns its list.
 .simple_console_appender <- function(lines) cat(lines, sep = "\n", file = stderr())
 with_captured_logs <- function(expr) {

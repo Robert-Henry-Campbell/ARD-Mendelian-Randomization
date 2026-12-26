@@ -9,6 +9,13 @@
 }
 
 #' Validate a GWAS-VCF for use as the coloc exposure source.
+#'
+#' Checks that the file and its tabix index exist and that the header
+#' declares the `ES` and `SE` FORMAT fields.
+#'
+#' @param vcf_path Path to a bgzipped, tabix-indexed GWAS-VCF (MRC-IEU format).
+#' @param genome_build Genome build of the file. Only `"GRCh37"` is supported.
+#' @return `TRUE`, invisibly. Errors if a check fails.
 #' @export
 validate_gwasvcf <- function(vcf_path, genome_build = "GRCh37") {
   .assert_grch37(genome_build)
@@ -106,6 +113,17 @@ validate_gwasvcf <- function(vcf_path, genome_build = "GRCh37") {
 }
 
 #' Read a GWAS-VCF region and return a canonical exposure-region tibble.
+#'
+#' @param vcf_path Path to a bgzipped, tabix-indexed GWAS-VCF (MRC-IEU format).
+#' @param chr Chromosome, with or without the `chr` prefix.
+#' @param start,end First and last base position of the region (GRCh37).
+#' @param genome_build Genome build of the file. Only `"GRCh37"` is supported.
+#' @param drop_indels Logical; drop indels and other non-SNV rows.
+#' @param info_min Minimum imputation quality (`SI` field). Variants with a
+#'   missing value are kept.
+#' @param verbose Logical; log how many rows were dropped.
+#' @return Tibble with columns `SNP`, `chr`, `pos`, `effect_allele`,
+#'   `other_allele`, `beta`, `se`, `eaf`, `pval`, `n` and `ncase`.
 #' @export
 read_gwasvcf_region <- function(vcf_path, chr, start, end,
                                 genome_build = "GRCh37",
@@ -151,6 +169,13 @@ read_gwasvcf_region <- function(vcf_path, chr, start, end,
 }
 
 #' Read aggregate metadata (N, ncase, type) from a GWAS-VCF.
+#'
+#' Takes the median sample size (`SS`) and case count (`NC`) over the first
+#' 200 records of the first autosome that has data.
+#'
+#' @inheritParams validate_gwasvcf
+#' @return List with elements `N`, `type` (`"cc"` or `"quant"`), `ncase`,
+#'   `ncontrol` and `s` (case fraction).
 #' @export
 read_gwasvcf_metadata <- function(vcf_path, genome_build = "GRCh37") {
   validate_gwasvcf(vcf_path, genome_build)

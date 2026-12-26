@@ -44,6 +44,8 @@ c("egger_intercept","egger_slope_agreement","weighted_median","weighted_mode",
 Required only when \verb{"coloc" \\\%in\\\% sensitivity_enabled}.}
 
 \item{verbose}{logical}
+
+\item{test}{logical; if \code{TRUE}, analyse only the first five outcomes (for quick checks)}
 }
 \value{
 list(MR_df=updated, results_df=tidy summary)
